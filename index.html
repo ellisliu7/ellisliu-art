@@ -690,7 +690,7 @@
       <div id="enquiryForm">
         <span class="eyebrow">Private enquiry</span>
         <h3 id="enquiryTitle">Enquire</h3>
-        <p class="sub" id="enquirySub">Share your details and El will reply personally within 48 hours.</p>
+        <p class="sub" id="enquirySub">Share your details and Ellis will reply personally within 48 hours.</p>
 
         <div class="field">
           <label for="eqName">Name</label>
@@ -710,12 +710,12 @@
       <div class="form-state" id="enquirySent" style="display:none;">
         <p class="lead">Your enquiry has been received.</p>
         <p id="sentBody"></p>
-        <p style="margin-top:1rem;">El will reply personally within 48 hours.</p>
+        <p style="margin-top:1rem;">Ellis will reply personally within 48 hours.</p>
       </div>
 
       <div class="form-state" id="enquiryError" style="display:none;">
         <p class="lead">Something went wrong.</p>
-        <p>Please try again, or write to El directly at
+        <p>Please try again, or write to Ellis directly at
           <a href="mailto:ellisliu91@gmail.com">ellisliu91@gmail.com</a></p>
       </div>
     </div>
@@ -1060,7 +1060,7 @@ function openEnquiry(w){
   resetEnquiry();
   document.getElementById('enquiryTitle').textContent = `Enquire — ${w.title}`;
   document.getElementById('enquirySub').textContent =
-    'Share your details and El will reply personally within 48 hours.';
+    'Share your details and Ellis will reply personally within 48 hours.';
   showOverlay(enquiryOverlay);
 }
 
