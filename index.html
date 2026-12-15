@@ -517,6 +517,34 @@
   .form-state .lead{ font-style:italic; font-size:1.3rem; color:var(--ink); margin-bottom:.7rem; }
   .form-state a{ color:var(--gold); }
 
+
+  /* ---------- worlds + letters (Release 0) ---------- */
+  .worlds{ max-width:60rem; margin:12vh auto 0; padding:0 2rem; text-align:center; }
+  .worlds .year-marker{ text-align:center; }
+  .north-star{ font-style:italic; font-size:1.45rem; line-height:1.55; color:var(--ink); max-width:38rem; margin:0 auto; }
+  .arc{ font-family:'Inter', sans-serif; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-top:1.4rem; }
+  .world-list{ display:grid; grid-template-columns:repeat(3, 1fr); gap:2.5rem; margin-top:4rem; text-align:left; }
+  .world{ display:block; text-decoration:none; color:inherit; border-top:1px solid var(--gold); padding-top:1.1rem; transition:border-color .3s ease; }
+  .world:hover, .world:focus-visible{ border-top-color:var(--ink); }
+  .world-name{ font-family:'Cinzel', serif; font-size:15px; letter-spacing:.16em; color:var(--ink); }
+  .world-desc{ font-size:16px; color:var(--ink-body); margin-top:.5rem; line-height:1.5; }
+  .world-go{ font-family:'Inter', sans-serif; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-soft); margin-top:.9rem; display:inline-block; }
+  .world:hover .world-go{ color:var(--gold); }
+  .letters{ max-width:30rem; margin:12vh auto 0; padding:0 2rem; text-align:center; }
+  .letters p.sub{ font-size:16px; color:var(--ink-soft); margin-top:.5rem; }
+  .letters form{ display:flex; gap:.6rem; margin-top:1.4rem; }
+  .letters input{ flex:1; background:var(--ivory-deep); border:1px solid var(--line); padding:.75rem .85rem; font-family:'Cormorant Garamond', serif; font-size:16px; color:var(--ink); }
+  .letters input:focus{ outline:none; border-color:var(--gold); }
+  .letters button{ background:var(--ink); color:var(--ivory); border:0; padding:0 1.3rem; font-family:'Inter', sans-serif; font-weight:500; font-size:11px; letter-spacing:.18em; text-transform:uppercase; cursor:pointer; transition:background .4s ease; }
+  .letters button:hover{ background:var(--gold); }
+  .letters .note{ font-size:15px; color:var(--ink-body); margin-top:1rem; min-height:1.4em; }
+  @media (max-width: 760px){
+    .world-list{ grid-template-columns:1fr; gap:2rem; }
+    .north-star{ font-size:1.25rem; }
+    .letters form{ flex-direction:column; }
+    .letters button{ padding:.85rem; }
+  }
+
   @media (prefers-reduced-motion: reduce){
     *{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
     figure.work{ opacity:1; transform:none; }
@@ -565,6 +593,8 @@
     <nav class="topnav" aria-label="Primary">
       <a href="#collection" class="nav-link">Original Artworks</a>
       <span class="nav-sep">·</span>
+      <a href="#worlds" class="nav-link">Worlds</a>
+      <span class="nav-sep">·</span>
       <a href="about/" class="nav-link">About</a>
       <span class="nav-sep">·</span>
       <a href="https://ancienttemenos.art" target="_blank" rel="noopener" class="nav-link">Ancient Temenos</a>
@@ -575,6 +605,43 @@
   <main class="collection" id="collection">
     <div id="sections"></div>
   </main>
+
+
+  <!-- Release 0: Worlds. North Star and arc are El's own words (Dec 15). The three world descriptions, button words and Letters lines are drafts by Claude for El to change. -->
+  <section class="worlds" id="worlds" aria-labelledby="worldsTitle">
+    <div class="year-marker" id="worldsTitle">Worlds</div>
+    <p class="north-star">To create worlds that elevate states of emotions such as wonder, expand perception and reconnect people with the extraordinary nature of existence.</p>
+    <p class="arc">Curiosity · Wonder · Discovery · Awe · Renewal</p>
+    <div class="world-list">
+      <a class="world" href="https://ancienttemenos.art" target="_blank" rel="noopener">
+        <div class="world-name">Ancient Temenos</div>
+        <p class="world-desc">An ongoing immersive web artwork: a temple of myth, graphite and gold.</p>
+        <span class="world-go">Enter the temple</span>
+      </a>
+      <a class="world" href="https://pronoia-kastleveo.netlify.app" target="_blank" rel="noopener">
+        <div class="world-name">Pronoia</div>
+        <p class="world-desc">An interactive world, open in your browser.</p>
+        <span class="world-go">Find the room</span>
+      </a>
+      <a class="world" href="https://www.youtube.com/@ancienttemenos" target="_blank" rel="noopener">
+        <div class="world-name">Films</div>
+        <p class="world-desc">Transmissions from the worlds, in moving pictures.</p>
+        <span class="world-go">Watch</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Release 0: letters. Sign-ups go to the same Formspree inbox as enquiries. -->
+  <section class="letters" id="letters" aria-labelledby="lettersTitle">
+    <div class="year-marker" id="lettersTitle" style="text-align:center;">Letters</div>
+    <p class="sub">When a new world opens, El writes. Rarely, and never anything else.</p>
+    <form id="letterForm" novalidate>
+      <label for="ltEmail" class="visually-hidden" style="position:absolute;left:-9999px;">Email</label>
+      <input type="email" id="ltEmail" placeholder="Your email" autocomplete="email" required>
+      <button type="submit" id="ltSend">Receive</button>
+    </form>
+    <p class="note" id="ltNote" aria-live="polite"></p>
+  </section>
 
   <footer>
     <p class="promise">Enquiries are answered personally within 48 hours.</p>
@@ -775,6 +842,9 @@ const WORKS = [
 ];
 
 const FORMSPREE = 'https://formspree.io/f/xkoakgkk';
+/* Release 0: only the real domain sends. Any preview copy sends nothing. */
+const LIVE = /(^|\.)ellisliu\.art$/.test(location.hostname);
+
 
 /* ============================================================
    DEBUG MODE — set to false before promoting the page live.
@@ -1007,6 +1077,13 @@ document.getElementById('eqSend').addEventListener('click', async () => {
   }
   btn.disabled = true; btn.textContent = 'Sending…';
 
+  if(!LIVE){
+    document.getElementById('enquiryForm').style.display = 'none';
+    document.getElementById('sentBody').textContent = 'Preview only: nothing was sent.';
+    document.getElementById('enquirySent').style.display = '';
+    return;
+  }
+
   try{
     const res = await fetch(FORMSPREE, {
       method:'POST',
@@ -1029,6 +1106,31 @@ document.getElementById('eqSend').addEventListener('click', async () => {
     document.getElementById('enquiryForm').style.display = 'none';
     document.getElementById('enquiryError').style.display = '';
   }
+});
+
+
+/* letters sign-up */
+document.getElementById('letterForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const input = document.getElementById('ltEmail');
+  const note  = document.getElementById('ltNote');
+  const btn   = document.getElementById('ltSend');
+  const email = input.value.trim();
+  if(!email || !/.+@.+\..+/.test(email)){ input.focus(); input.style.borderColor = '#B8985A'; return; }
+  if(!LIVE){ note.textContent = 'Preview only: nothing was sent.'; return; }
+  btn.disabled = true;
+  try{
+    const res = await fetch(FORMSPREE, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
+      body: JSON.stringify({ _subject:'Letters sign-up', email:email, list:'letters' })
+    });
+    if(!res.ok) throw new Error('bad response');
+    note.textContent = 'Thank you. The next letter will find you.';
+    input.value = '';
+  } catch(err){
+    note.textContent = 'Something went wrong. You can also write to ellisliu91@gmail.com.';
+  } finally { btn.disabled = false; }
 });
 
 /* close handlers */
