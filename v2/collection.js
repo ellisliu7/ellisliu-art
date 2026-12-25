@@ -27,8 +27,19 @@ const sections = {
     movie('UBIK Hotel','Pixel art · Prototype walkthrough · 0:24','hotel',{thumb:media('hotel-poster.png'),poster:media('hotel-poster.png')})
   ],
   Films:[
-    {title:'ubik:native',meta:'Short film · 0:19',img:media('native.jpg'),action:'Watch on X',url:'https://x.com/ellisliu9/status/2133829210267631638'},
-    {title:'A Tour of UBIK',meta:'Four clips · Ubikistan, UBIK Moon, Ancient Temenos & UBIK Arcade',img:media('tour.jpg'),action:'Watch on X',url:'https://x.com/ellisliu9/status/2126209524025729427'},
+    movie('ubik:native','Short film · 0:19','native',{
+      post:'https://x.com/ellisliu9/status/2133829210267631638',
+      clips:['https://video.twimg.com/amplify_video/2133827785881948160/vid/avc1/1920x1080/INmmA26x5NFdsVib.mp4?tag=29']
+    }),
+    movie('A Tour of UBIK','Four clips · Ubikistan, UBIK Moon, Ancient Temenos & UBIK Arcade','tour',{
+      post:'https://x.com/ellisliu9/status/2126209524025729427',
+      clips:[
+        'https://video.twimg.com/amplify_video/2126209455520153601/vid/avc1/1280x720/yD4lhhT0-m_oDa4q.mp4?tag=29',
+        'https://video.twimg.com/amplify_video/2126209455549521920/vid/avc1/1280x720/qW9hK94u_jIXythW.mp4?tag=29',
+        'https://video.twimg.com/amplify_video/2126209455524286464/vid/avc1/1280x720/GXT-Ck4Bk-d5iKtY.mp4?tag=29',
+        'https://video.twimg.com/amplify_video/2126209455536979968/vid/avc1/1280x720/P_b4ZSHFcyNX4Owz.mp4?tag=29'
+      ]
+    }),
     movie('Ancient Temenos × UBIK','Short film · 2:20','temenos',{cross:['Enter the world','Worlds',2]}),
     movie('Journeys','Teaser · 0:19','journeys'),
     movie('Venus','In the studio · 0:19','venus',{cross:['See drawing','Artworks',0]}),
@@ -79,28 +90,41 @@ function releasePlayer(){
   playing=null
   setFilmSound(false)
 }
-function startMovie(item){
+function startMovie(item,part=0){
+  releasePlayer()
   const video=document.createElement('video')
+  const tour=item.clips?.length>1
   video.controls=true
   video.playsInline=true
-  video.setAttribute('aria-label',item.title)
   video.poster=media(variant+'.jpg')
-  video.src=media(variant+'.mp4')
+  playing=video
+  function playPart(index){
+    part=index
+    if(tour)Array.from(actions.children).forEach((button,i)=>{
+      button.setAttribute('aria-pressed',i===part)
+    })
+    video.setAttribute('aria-label',item.title+(tour?' · Clip '+(part+1):''))
+    video.src=item.clips?.[part]||media(variant+'.mp4')
+    video.play().catch(()=>{if(video.paused)filmState(false)})
+  }
   video.onerror=()=>{
     if(playing!==video||!video.hasAttribute('src'))return
     const message=document.createElement('p')
     message.textContent='Couldn’t play this clip. '
-    control(message,'Open video file',null,video.src)
+    control(message,item.post?'Watch on X':'Open video file',null,item.post||video.src)
     display.replaceChildren(message)
-    setFilmSound(false)
+    releasePlayer()
   }
-  playing=video
   const filmState=active=>{if(playing===video)setFilmSound(active)}
   video.addEventListener('play',()=>filmState(true))
   video.addEventListener('pause',()=>filmState(false))
-  video.addEventListener('ended',()=>filmState(false))
+  video.addEventListener('ended',()=>{
+    if(playing!==video)return
+    if(tour&&part+1<item.clips.length)playPart(part+1)
+    else filmState(false)
+  })
   display.replaceChildren(video)
-  video.play().catch(()=>filmState(false))
+  playPart(part)
 }
 function swapStyle(item,button){
   variant=variant===item.id?item.alternate:item.id
@@ -152,6 +176,11 @@ function selectItem(index){
   if(shelf.open)active.scrollIntoView({block:'nearest'})
   actions.replaceChildren()
   if(section==='Artworks')control(actions,'View larger',()=>openGallery(picked))
+  if(item.clips?.length>1)item.clips.forEach((_,i)=>{
+    const jump=control(actions,ordinal(i+1),()=>startMovie(item,i))
+    jump.setAttribute('aria-label','Play clip '+(i+1))
+    jump.setAttribute('aria-pressed','false')
+  })
   if(item.url)control(actions,item.action,null,item.url)
   if(item.more)control(actions,item.more[0],null,item.more[1])
   if(item.process)control(actions,item.process==='temenos'?'See film':'In the studio',()=>openCollection('Films',sections.Films.findIndex(f=>f.id===item.process)))
@@ -175,6 +204,7 @@ function selectItem(index){
     else show(item.run)
   })
   preview(item)
+  resident.visit(item)
 }
 function openCollection(name,index=0){
   const focusHere=!!actions.contains(document.activeElement)
@@ -218,8 +248,201 @@ shelf.addEventListener('keydown',e=>{
 })
 shelf.onclose=()=>{
   if(shelf.open)return
+  resident.leave()
   releasePlayer()
   display.replaceChildren()
   choices.replaceChildren()
   syncBackgroundSound()
 }
+
+// One small resident. The homepage follower sleeps while a dialog is open.
+const resident=(()=>{
+  const perch=document.createElement('button')
+  perch.id='resident'
+  perch.type='button'
+  perch.innerHTML='<span class="limBird" aria-hidden="true"></span><span class="limMail" aria-hidden="true"></span>'
+  const bird=perch.firstChild
+  const portal=document.createElement('span')
+  portal.className='limPortal'
+  const walker=document.createElement('span')
+  walker.className='limWalker'
+  walker.setAttribute('aria-hidden','true')
+  walker.append(portal,bird)
+  perch.prepend(walker)
+  const heading=shelf.querySelector('.shelf-title')
+  const note=document.createElement('dialog')
+  note.id='limLetter'
+  note.setAttribute('aria-label','A letter from Postmaster Lim')
+  note.innerHTML='<small>DEPT. OF STRANGE THINGS &nbsp; / &nbsp; № 0006</small><p></p><i>Postmaster Lim</i><button type="button">Fold letter ×</button>'
+  shelf.append(note)
+  note.querySelector('button').onclick=()=>note.close()
+  note.onkeydown=e=>e.stopPropagation()
+  const notes={
+    Artworks:'The lady in the drawing asked me to look away. I did. When I looked back, she had moved.',
+    Worlds:'I posted a letter to the moon. It came back full of sand.',
+    Games:'I used your last life. I thought it was a stamp.',
+    Films:'Please tell me how it ends. I was resting my eyes.'
+  }
+  const visited=new Set()
+  let taps=0,lastTap=0,timers=[],letter=false,lastX=0,lastTime=0,direction=0,turns=0
+  // Leave deliveries on the shelf. The bird itself never steals a click.
+  let mouse=null,frame=0,x=0,y=0,previous=0,facing=1,nap=0,acting=false
+  function dock(){
+    cancelAnimationFrame(frame)
+    frame=0
+    perch.classList.remove('following')
+    walker.style.transform=''
+    if(!acting)pose(0)
+  }
+  function trail(time){
+    frame=0
+    if(!mouse||!shelf.open||motion.matches||note.open||gallery.open||playing&&!playing.paused)return dock()
+    const side=mouse.x<85?1:-1
+    const tx=clamp(mouse.x+side*46-32,0,innerWidth-64)
+    const ty=clamp(mouse.y+(mouse.y>innerHeight-80?-74:10),0,innerHeight-64)
+    if(!perch.classList.contains('following')){
+      perch.classList.add('following')
+      x=tx;y=ty
+    }
+    const dt=clamp(time-previous,1,50)
+    previous=time
+    const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy)
+    const moving=d>1.5,step=Math.floor(time/125)%4
+    if(moving){
+      const fraction=Math.min(1-Math.exp(-dt/95),dt*1.55/d)
+      x+=dx*fraction;y+=dy*fraction
+      if(Math.abs(dx)>8)facing=dx>0?-1:1
+      frame=requestAnimationFrame(trail)
+    }else{
+      x=tx;y=ty;facing=side
+    }
+    if(!acting)pose(moving?[1,0,2,0][step]:0)
+    const lift=moving&&step%2===0?2:0
+    walker.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-lift)+'px,0) scaleX('+facing+')'
+  }
+  function follow(){
+    if(mouse&&shelf.open&&!frame&&!motion.matches){
+      previous=performance.now()
+      frame=requestAnimationFrame(trail)
+    }
+  }
+  function forget(){mouse=null;dock()}
+  document.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse'){if(mouse)forget();return}
+    mouse={x:e.clientX,y:e.clientY}
+    if(!shelf.open||note.open||gallery.open||motion.matches)return
+    follow()
+    if(!acting&&!playing)snooze()
+  },{passive:true})
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')forget()},{passive:true})
+  document.documentElement.addEventListener('pointerleave',forget)
+  window.addEventListener('blur',forget)
+  gallery.addEventListener('close',follow)
+  note.addEventListener('close',follow)
+  shelf.addEventListener('keydown',e=>{
+    if(e.key.toLowerCase()==='l'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!note.open){
+      e.preventDefault()
+      perch.click()
+    }
+  })
+  function snooze(){
+    clearTimeout(nap)
+    nap=setTimeout(()=>pose(4),section==='Films'?6500:13500)
+  }
+  function position(){
+    if(!shelf.open)return
+    follow()
+    if(heading.offsetHeight>=42){if(perch.parentNode!==heading)heading.insertBefore(perch,el('position'))}
+    else if(perch.parentNode!==el('browse'))el('nextItem').after(perch)
+  }
+  window.addEventListener('resize',position)
+  function stop(){
+    clearTimeout(nap)
+    acting=false
+    timers.forEach(clearTimeout)
+    timers=[]
+    perch.getAnimations({subtree:true}).forEach(a=>a.cancel())
+  }
+  function later(ms,fn){timers.push(setTimeout(fn,ms))}
+  function pose(n){
+    bird.style.backgroundPosition=(n%3*50)+'% '+(Math.floor(n/3)*50)+'%'
+  }
+  function act(n,frames,ms){
+    stop()
+    pose(n)
+    if(motion.matches){pose(0);return}
+    acting=true
+    bird.animate({transform:frames},{duration:ms,easing:'ease-in-out'})
+    later(ms,()=>{acting=false;pose(0);snooze()})
+  }
+  function react(){
+    if(!shelf.open)return
+    const still='none'
+    switch(section){
+      case 'Artworks':
+        act(0,[still,'rotate(-14deg)','rotate(-14deg)','rotate(6deg)',still],1750)
+        if(!motion.matches)later(1100,()=>pose(8))
+        break
+      case 'Worlds':
+        act(5,[still,'rotate(15deg)','translateY(5px) rotate(-100deg) scale(.04)','scale(.04)','translateY(-3px) scale(1.08)',still],1400)
+        if(!motion.matches)portal.animate([
+          {opacity:0,transform:'scale(.2)'},
+          {opacity:1,transform:'scale(1.05)'},
+          {opacity:.8,transform:'scale(.8)'},
+          {opacity:0,transform:'scale(.1)'}
+        ],{duration:1250,easing:'ease-in-out'})
+        break
+      case 'Games':
+        act(5,[still,'translateY(-8px)','scaleY(.88)','translateY(-5px)',still],620)
+        break
+      case 'Films':
+        act(0,[still,'translateY(2px) scaleY(.92)',still],950)
+    }
+  }
+  function mail(on){
+    letter=on
+    perch.classList.toggle('hasMail',on)
+    perch.title=on?'Open a letter from Postmaster Lim':'Poke Postmaster Lim'
+    perch.setAttribute('aria-label',perch.title)
+  }
+  perch.onclick=()=>{
+    if(letter){
+      note.querySelector('p').textContent=notes[section]
+      mail(false)
+      visited.clear()
+      note.showModal()
+      return
+    }
+    const now=performance.now()
+    taps=now-lastTap<1600?taps+1:1
+    lastTap=now
+    act(taps===1?5:taps===2?7:8,['none','rotate(9deg)','rotate(-8deg)','none'],taps<3?620:2200)
+  }
+  shelf.addEventListener('pointermove',e=>{
+    if(motion.matches||e.pointerType!=='mouse'||playing||note.open)return
+    const dx=e.clientX-lastX
+    if(Math.abs(dx)<42)return
+    if(e.timeStamp-lastTime>280)turns=0
+    else if(Math.sign(dx)!==direction)turns++
+    lastTime=e.timeStamp;direction=Math.sign(dx);lastX=e.clientX
+    if(turns>=4){
+      turns=0
+      act(6,['none','rotate(-18deg)','rotate(12deg)','rotate(-7deg)','none'],1400)
+    }
+  },{passive:true})
+  // Keep the audience quiet during playback.
+  display.addEventListener('play',()=>{dock();stop();pose(0)},true)
+  display.addEventListener('pause',follow,true)
+  display.addEventListener('ended',react,true)
+  motion.addEventListener('change',()=>{stop();dock();follow()})
+  return {
+    visit(item){
+      position()
+      visited.add(item)
+      mail(visited.size>=3)
+      taps=turns=0
+      react()
+    },
+    leave(){dock();stop();turns=0;pose(0)}
+  }
+})()

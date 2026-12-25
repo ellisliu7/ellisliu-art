@@ -99,3 +99,30 @@
   #collection #actions>*{min-height:34px}
 }
 @media(max-width:820px),(max-aspect-ratio:1/1){.tabs{gap:8px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;justify-content:space-between;font-size:clamp(.69rem,2.9vw,.9rem)}.tabs button{flex:none}}
+
+/* Lim stays in the navigation, outside the media and its controls. */
+#resident{--size:clamp(42px,6svh,62px);position:relative;width:var(--size);height:var(--size);flex:none;isolation:isolate}
+.limBird{position:absolute;inset:0;background:url(/v2/media/lim.webp) 0 0/300% 300% no-repeat;transform-origin:50% 84%;pointer-events:none}
+#browse #resident{--size:42px;margin-inline:auto}
+#browse:has(#resident){gap:clamp(6px,2vw,16px)}
+#browse:has(#resident) a{margin-left:0}
+#resident:hover .limBird,#resident:focus-visible .limBird{filter:brightness(1.16)}
+#resident.hasMail .limMail{position:absolute;bottom:8%;right:0;width:19px;height:13px;background:var(--paper);border:1px solid #251710;box-shadow:0 1px 4px #0009;transform:rotate(12deg)}
+.hasMail .limMail:before{content:'';position:absolute;inset:0;background:var(--red);clip-path:polygon(0 0,50% 52%,100% 0,100% 16%,50% 72%,0 16%)}
+#limLetter{width:min(88vw,350px);padding:26px 24px 16px;border:0;color:#221910;background:var(--paper);border-top:5px solid var(--red)}
+#limLetter::backdrop{background:#000b}
+#limLetter small{font-size:11px;letter-spacing:.03em}
+#limLetter p{font:23px/1.28 Georgia,serif}
+#limLetter i{font:italic 18px Georgia,serif}
+#limLetter button{display:block;margin-top:24px;border-top:1px dashed #786e60;width:100%;text-align:right;font-size:13px}
+.limPortal{position:absolute;inset:10%;opacity:0;border-radius:50%;border:1px solid var(--gold);box-shadow:0 0 5px #ff3928,inset 0 0 8px #ff3928}
+
+.limWalker{position:absolute;inset:0;pointer-events:none}
+#resident.following{isolation:auto;pointer-events:none;cursor:auto}
+#resident.following .limWalker{position:fixed;inset:0 auto auto 0;width:64px;height:64px;z-index:12;filter:drop-shadow(0 2px 2px #0005)}
+#resident.following.hasMail,#resident.following:focus-visible{pointer-events:auto;cursor:pointer}
+#resident.following.hasMail .limMail{width:28px;height:19px;bottom:calc(50% - 10px);right:calc(50% - 14px)}
+#resident.following:not(.hasMail):focus-visible:after{content:'Lim';font-size:12px}
+#actions:has([aria-pressed]){gap:.4em}
+#actions button[aria-pressed]{min-width:42px;padding:0 .55em;background:none;color:var(--paper);border:1px solid var(--line)}
+#actions button[aria-pressed=true],#actions button[aria-pressed]:hover{color:#100f0e;background:var(--paper)}
