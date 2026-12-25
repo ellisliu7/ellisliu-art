@@ -73,7 +73,7 @@ function mountLetter(win){
 }
 
 const pages={
-Index:Object.keys(icons).map(btn).join('')+'<button data-action="toggle">Switch between cover and desktop</button>',
+Index:'<a href="/invocations/">INVOCATIONS</a>'+Object.keys(icons).map(btn).join('')+'<button data-action="toggle">Switch between cover and desktop</button>',
 Ellis:'<h2>Ellis Liu</h2><p>Visual artist, creative coder and world builder. I draw in graphite and gold, paint in oils and build worlds you can wander through.</p>'+link('/about/','About the artist')+btn('Contact'),
 Contact:postcard,
 'GODDESS.EXE':'<img src="../dragon.png" alt="A coiled chrome dragon" style="width:100%"><p>Enlightenment not found.</p>'+btn('Try again'),

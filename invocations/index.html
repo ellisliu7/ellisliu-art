@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="origin">
+  <meta name="theme-color" content="#09090e">
+  <title>INVOCATIONS · Ellis Liu</title>
+  <meta name="description" content="Original gold paintings by Ellis Liu, each with a digital counterpart that moves with the sky. Public opening on 11 January 2027 at 11:11 am in Bangkok.">
+  <link rel="icon" href="./shared/seal-192.png">
+  <link rel="apple-touch-icon" href="./shared/seal-180.png">
+  <link rel="stylesheet" href="./opening.css?v=about2">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header>
+    <a id="home" href="/" aria-label="Ellis Liu, return to The Forbidden Archive">
+      <img src="./shared/artist-seal.svg" width="29" height="29" alt="">
+      <img class="signature" src="./shared/assets/signature-3.png" height="29" alt="">
+    </a>
+    <button id="about" aria-haspopup="dialog">About the collection</button>
+  </header>
+  <main>
+    <figure aria-label="A lacquer moon sealed with the artist’s mark. Twenty eight lights follow the lunar mansions.">
+      <div id="still" aria-hidden="true"><img src="./shared/artist-seal.svg" alt=""></div>
+      <canvas id="moon" aria-hidden="true"></canvas>
+    </figure>
+    <section aria-labelledby="name">
+      <h1 id="name">INVOCATIONS</h1>
+      <p class="line">Written once. Never still.</p>
+      <div class="opening">
+        <h2 id="phase">Public opening</h2>
+        <p class="date"><time id="date" datetime="2027-01-11T11:11:00+07:00">11 January 2027 <span>·</span> 11:11 am Bangkok</time></p>
+        <div id="clock" role="timer" aria-label="Time until the public opening" aria-live="off" hidden>
+          <span><b>00</b>Days</span><i>:</i><span><b>00</b>Hours</span><i>:</i><span><b>00</b>Minutes</span><i>:</i><span><b>00</b>Seconds</span>
+        </div>
+        <p id="access">Collectors enter 24 hours early by invitation.</p>
+      </div>
+      <div id="notify">
+        <form id="reminder" action="https://formspree.io/f/xkoakgkk" method="dialog">
+          <label for="email" class="sr">Email for one public opening notice</label>
+          <input id="email" name="opening_email" placeholder="Email address" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="email" required maxlength="254" aria-describedby="note">
+          <input class="trap" type="text" name="_gotcha" aria-hidden="true" tabindex="-1" autocomplete="off">
+          <button type="submit">Notify me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-8-8 8 8-8 8"/></svg></button>
+        </form>
+        <p id="note" role="status">One email when the collection opens.</p>
+        <noscript>Please enable JavaScript for the countdown and opening notice.</noscript>
+      </div>
+      <a id="calendar" href="./invocations.ics" download="INVOCATIONS.ics">Add to calendar</a>
+    </section>
+  </main>
+  <dialog id="story" aria-labelledby="storyTitle">
+    <form method="dialog"><button aria-label="Close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form>
+    <h2 id="storyTitle">About the collection</h2>
+    <div class="storyBody" tabindex="0" role="region" aria-labelledby="storyTitle">
+      <p><span class="verse">What if a painting could continue to live?</span> INVOCATIONS is a collection of original gold paintings, each accompanied by a living digital artwork that responds to the heavens.</p>
+      <p>Drawing from the Twenty Eight Lunar Mansions of traditional Chinese astronomy, each digital brushstroke is linked to a star. The Moon’s changing position determines how the strokes move through space.</p>
+      <p class="return">Return tomorrow and the painting may have changed.</p>
+      <h3>Collecting</h3>
+      <p>Explore the entire collection. The painting you receive remains a mystery until the moment of purchase.</p>
+      <p>One original is assigned at random and revealed to you, together with its living digital artwork.</p>
+      <h3>Early access</h3>
+      <p>Invited collectors enter on <time datetime="2027-01-10T11:11:00+07:00">10 January at 11:11 am (GMT+7)</time>. The remaining works open to everyone 24 hours later.</p>
+      <p id="explain">Signing up is for one public opening notice. It does not reserve a painting or grant early access.</p>
+    </div>
+  </dialog>
+  <script defer src="./shared/wordmark.js"></script>
+  <script defer src="./opening.js"></script>
+  <script defer src="./shared/stars.js"></script>
+  <script defer src="./shared/lib/astronomy.browser.min.js"></script>
+  <script defer src="./shared/sky-data.js"></script>
+  <script defer src="./shared/sky.js"></script>
+  <script type="module" src="./moon.mjs"></script>
+</body>
+</html>
