@@ -20,7 +20,7 @@ const postcard=`
  </form>
  <div class="receipt" hidden><h3 tabindex="-1"></h3><p>He sorts letters by how much the sender misses you. Bills arrive last.</p><button type="button"></button></div>
  <p class="mailNote" role="status">${liveMail?'':'Preview only. No email will be sent.'}</p>
- <div class="addresses">${link('mailto:ellisliu91@gmail.com','ellisliu91@gmail.com')}${link('https://instagram.com/ellisliu.art/','Instagram')}${link('https://x.com/ellisliu9','X ↗')}</div>
+ <div class="addresses">${link('mailto:studio@ellisliu.art','studio@ellisliu.art')}${link('https://instagram.com/ellisliu.art/','Instagram')}${link('https://x.com/ellisliu9','X ↗')}</div>
 </div>`
 function mountLetter(win){
  const box=win.querySelector('.letter'),form=box.querySelector('form'),send=form.querySelector('button')
