@@ -28,33 +28,68 @@ const archiveFX=(()=>{
  return {enable,stop,cue}
 })()
 
-// Lim delivers the Contact letter. Keep the native pointer and all hit targets.
+// The postman is a companion, never a replacement for the native pointer.
 ;(()=>{
- const contact=document.querySelector('header [data-open="Contact"]')
  const lim=document.createElement('span')
- lim.id='postman';lim.setAttribute('aria-hidden','true');document.body.append(lim)
- let timer,frame,hold=false,x,y,a,b,step=0
- function hide(){clearTimeout(timer);cancelAnimationFrame(frame);lim.hidden=true;hold=false}
- function follow(){
-  if(inside||changing||motion.matches||document.hidden||document.querySelector('dialog[open]'))return hide()
-  const walking=Math.hypot(a-x,b-y)>1
-  x+=(a-x)*.19;y+=(b-y)*.19
-  lim.style.transform='translate('+x+'px,'+y+'px)'
-  lim.style.backgroundPosition=walking?((Math.floor(performance.now()/120)%2+1)*50)+'% 0%':'0% 50%'
-  if(walking)frame=requestAnimationFrame(follow)
+ lim.id='postman';lim.hidden=true;lim.setAttribute('aria-hidden','true')
+ document.body.append(lim)
+ let pointer=null,x=0,y=0,frame=0,previous=0,rest=0,facing=1,arrived=0
+ function hide(){
+  cancelAnimationFrame(frame);clearTimeout(rest)
+  frame=0;lim.hidden=true;arrived=0
  }
- function aim(e){
-  a=Math.max(0,Math.min(innerWidth-70,e.clientX-58));b=Math.min(innerHeight-70,e.clientY+12)
-  if(hold){cancelAnimationFrame(frame);follow()}
+ function allowed(){
+  return pointer&&!inside&&!changing&&!motion.matches&&!document.hidden&&
+   !document.querySelector('dialog[open],#windows .win,#soundPanel:not([hidden])')
  }
- hide()
- contact.addEventListener('pointerenter',e=>{
-  if(e.pointerType!=='mouse'||inside||changing||motion.matches)return
-  aim(e);timer=setTimeout(()=>{x=a-48;y=b;hold=true;lim.hidden=false;follow()},180)
- })
- contact.addEventListener('pointermove',aim)
- for(const event of ['pointerleave','pointerdown','blur'])contact.addEventListener(event,hide)
- window.addEventListener('blur',hide)
- window.addEventListener('resize',hide)
- document.addEventListener('visibilitychange',hide)
+ function walk(time){
+  frame=0
+  if(!allowed())return hide()
+  const dt=Math.min(50,Math.max(1,time-previous))
+  previous=time
+  const dx=pointer.x-x,dy=pointer.y-y,d=Math.hypot(dx,dy)
+  const moving=d>1.5
+  if(moving){
+   const fraction=Math.min(1-Math.exp(-dt/95),dt*1.55/d)
+   x+=dx*fraction;y+=dy*fraction
+   if(Math.abs(dx)>8)facing=dx>0?-1:1
+   arrived=0
+  }else{
+   x=pointer.x;y=pointer.y
+   if(!arrived)arrived=time
+  }
+  const step=Math.floor(time/125)%4
+  const pose=moving?[1,0,2,0][step]:pointer.mail?3:time-arrived>=6000?4:0
+  if(!moving)facing=pointer.side
+  lim.style.backgroundPosition=(pose%3*50)+'% '+(Math.floor(pose/3)*50)+'%'
+  lim.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-(moving&&step%2===0?2:0))+'px,0) scaleX('+facing+')'
+  if(moving)frame=requestAnimationFrame(walk)
+  else if(pose===0)rest=setTimeout(wake,Math.max(10,6010-(time-arrived)))
+ }
+ function wake(){
+  if(!allowed())return hide()
+  if(frame)return
+  clearTimeout(rest)
+  if(lim.hidden){x=pointer.x;y=pointer.y;lim.hidden=false}
+  previous=performance.now()
+  frame=requestAnimationFrame(walk)
+ }
+ document.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'){pointer=null;hide();return}
+  const side=e.clientX<80?1:-1
+  pointer={x:clamp(e.clientX+side*46-34,0,innerWidth-68),
+   y:clamp(e.clientY+(e.clientY>innerHeight-83?-76:10),0,innerHeight-68),
+   side,mail:!!e.target.closest('[data-open="Contact"]')}
+  arrived=0;wake()
+ },{passive:true})
+ function forget(){pointer=null;hide()}
+ document.documentElement.addEventListener('pointerleave',forget)
+ window.addEventListener('blur',forget)
+ window.addEventListener('resize',forget)
+ document.addEventListener('visibilitychange',forget)
+ motion.addEventListener('change',wake)
+ const observer=new MutationObserver(wake)
+ observer.observe(el('windows'),{childList:true})
+ for(const panel of document.querySelectorAll('dialog,#soundPanel'))observer.observe(panel,{attributes:true,attributeFilter:['open','hidden']})
+ stage.addEventListener('archivechange',wake)
 })()

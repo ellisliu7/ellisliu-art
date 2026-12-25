@@ -49,7 +49,7 @@ function aperture(x,y,r){
 }
 function enter(skip=false){
  if(changing||inside)return
- archiveFX.cue('veil',.16);changing=true;following=false;aim=0;closeAll()
+ archiveFX.cue('veil',.16);changing=true;stage.dispatchEvent(new Event('archivechange'));following=false;aim=0;closeAll()
  const x0=portalR>8?portalX:eye.x,y0=portalR>8?portalY:eye.y,r0=portalR
  const start=performance.now()
  sparks(x0,y0)
@@ -67,7 +67,7 @@ function enter(skip=false){
 }
 function leave(){
  if(changing)return
- closeAll();inside=false;stage.classList.remove('in');el('room').inert=true;el('cover').inert=false
+ closeAll();inside=false;stage.classList.remove('in');stage.dispatchEvent(new Event('archivechange'));el('room').inert=true;el('cover').inert=false
  el('home').querySelector('span').textContent='Forbidden Archive'
  el('drawing').style.transform='';pending=[];pearl=drift=null;el('enter').focus({preventScroll:true})
 }
