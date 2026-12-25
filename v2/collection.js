@@ -27,8 +27,19 @@ const sections = {
     movie('UBIK Hotel','Pixel art · Prototype walkthrough · 0:24','hotel',{thumb:media('hotel-poster.png'),poster:media('hotel-poster.png')})
   ],
   Films:[
-    {title:'ubik:native',meta:'Short film · 0:19',img:media('native.jpg'),action:'Watch on X',url:'https://x.com/ellisliu9/status/2133829210267631638'},
-    {title:'A Tour of UBIK',meta:'Four clips · Ubikistan, UBIK Moon, Ancient Temenos & UBIK Arcade',img:media('tour.jpg'),action:'Watch on X',url:'https://x.com/ellisliu9/status/2126209524025729427'},
+    movie('ubik:native','Short film · 0:19','native',{
+      post:'https://x.com/ellisliu9/status/2133829210267631638',
+      clips:['https://video.twimg.com/amplify_video/2133827785881948160/vid/avc1/1920x1080/INmmA26x5NFdsVib.mp4?tag=29']
+    }),
+    movie('A Tour of UBIK','Four clips · Ubikistan, UBIK Moon, Ancient Temenos & UBIK Arcade','tour',{
+      post:'https://x.com/ellisliu9/status/2126209524025729427',
+      clips:[
+        'https://video.twimg.com/amplify_video/2126209455520153601/vid/avc1/1280x720/yD4lhhT0-m_oDa4q.mp4?tag=29',
+        'https://video.twimg.com/amplify_video/2126209455549521920/vid/avc1/1280x720/qW9hK94u_jIXythW.mp4?tag=29',
+        'https://video.twimg.com/amplify_video/2126209455524286464/vid/avc1/1280x720/GXT-Ck4Bk-d5iKtY.mp4?tag=29',
+        'https://video.twimg.com/amplify_video/2126209455536979968/vid/avc1/1280x720/P_b4ZSHFcyNX4Owz.mp4?tag=29'
+      ]
+    }),
     movie('Ancient Temenos × UBIK','Short film · 2:20','temenos',{cross:['Enter the world','Worlds',2]}),
     movie('Journeys','Teaser · 0:19','journeys'),
     movie('Venus','In the studio · 0:19','venus',{cross:['See drawing','Artworks',0]}),
@@ -79,28 +90,41 @@ function releasePlayer(){
   playing=null
   setFilmSound(false)
 }
-function startMovie(item){
+function startMovie(item,part=0){
+  releasePlayer()
   const video=document.createElement('video')
+  const tour=item.clips?.length>1
   video.controls=true
   video.playsInline=true
-  video.setAttribute('aria-label',item.title)
   video.poster=media(variant+'.jpg')
-  video.src=media(variant+'.mp4')
+  playing=video
+  function playPart(index){
+    part=index
+    if(tour)Array.from(actions.children).forEach((button,i)=>{
+      button.setAttribute('aria-pressed',i===part)
+    })
+    video.setAttribute('aria-label',item.title+(tour?' · Clip '+(part+1):''))
+    video.src=item.clips?.[part]||media(variant+'.mp4')
+    video.play().catch(()=>{if(video.paused)filmState(false)})
+  }
   video.onerror=()=>{
     if(playing!==video||!video.hasAttribute('src'))return
     const message=document.createElement('p')
     message.textContent='Couldn’t play this clip. '
-    control(message,'Open video file',null,video.src)
+    control(message,item.post?'Watch on X':'Open video file',null,item.post||video.src)
     display.replaceChildren(message)
-    setFilmSound(false)
+    releasePlayer()
   }
-  playing=video
   const filmState=active=>{if(playing===video)setFilmSound(active)}
   video.addEventListener('play',()=>filmState(true))
   video.addEventListener('pause',()=>filmState(false))
-  video.addEventListener('ended',()=>filmState(false))
+  video.addEventListener('ended',()=>{
+    if(playing!==video)return
+    if(tour&&part+1<item.clips.length)playPart(part+1)
+    else filmState(false)
+  })
   display.replaceChildren(video)
-  video.play().catch(()=>filmState(false))
+  playPart(part)
 }
 function swapStyle(item,button){
   variant=variant===item.id?item.alternate:item.id
@@ -152,6 +176,11 @@ function selectItem(index){
   if(shelf.open)active.scrollIntoView({block:'nearest'})
   actions.replaceChildren()
   if(section==='Artworks')control(actions,'View larger',()=>openGallery(picked))
+  if(item.clips?.length>1)item.clips.forEach((_,i)=>{
+    const jump=control(actions,ordinal(i+1),()=>startMovie(item,i))
+    jump.setAttribute('aria-label','Play clip '+(i+1))
+    jump.setAttribute('aria-pressed','false')
+  })
   if(item.url)control(actions,item.action,null,item.url)
   if(item.more)control(actions,item.more[0],null,item.more[1])
   if(item.process)control(actions,item.process==='temenos'?'See film':'In the studio',()=>openCollection('Films',sections.Films.findIndex(f=>f.id===item.process)))

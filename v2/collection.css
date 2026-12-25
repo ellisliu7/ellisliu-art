@@ -123,3 +123,6 @@
 #resident.following.hasMail,#resident.following:focus-visible{pointer-events:auto;cursor:pointer}
 #resident.following.hasMail .limMail{width:28px;height:19px;bottom:calc(50% - 10px);right:calc(50% - 14px)}
 #resident.following:not(.hasMail):focus-visible:after{content:'Lim';font-size:12px}
+#actions:has([aria-pressed]){gap:.4em}
+#actions button[aria-pressed]{min-width:42px;padding:0 .55em;background:none;color:var(--paper);border:1px solid var(--line)}
+#actions button[aria-pressed=true],#actions button[aria-pressed]:hover{color:#100f0e;background:var(--paper)}
