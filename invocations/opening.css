@@ -49,12 +49,17 @@ svg:not(.mark){width:21px;height:21px;fill:none;stroke:currentColor;stroke-width
 #note.done{font:340 21px/1.4 News,serif;color:var(--light)}
 #calendar,nav a{font-size:14px;text-decoration:underline;text-decoration-color:#cdbb9759;text-underline-offset:5px}
 #calendar{margin-top:5px}
-dialog{max-width:min(480px,calc(100vw - 32px));max-height:88svh;color:#ded8cf;background:#101017fa;padding:42px 36px 34px;border:1px solid #b79d713d;font-size:15px;line-height:1.55}
+dialog{--inset:clamp(22px,6vw,38px);width:min(540px,calc(100vw - 30px));max-height:90svh;max-height:min(90svh,calc(100dvh - 24px));overflow:hidden;color:#ded8cf;background:#101017fa;padding:0;border:1px solid #b79d713d;font-size:15px;line-height:1.53}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#040407b8;backdrop-filter:blur(8px)}
-dialog button{position:absolute;right:14px;top:14px;width:44px}
-dialog p,dialog nav{margin-top:14px}
-dialog h3{margin-top:26px}
-.verse{font:320 clamp(21px,4.3vw,26px)/1.25 News,serif;margin:24px 0 17px;color:var(--ivory)}
+dialog button{position:absolute;right:10px;top:9px;width:44px}
+#storyTitle{padding:25px 56px 15px var(--inset)}
+.storyBody{overflow-y:auto;overscroll-behavior:contain;padding:6px var(--inset) 30px;scrollbar-width:thin;scrollbar-color:#887659 transparent;outline-offset:-3px}
+.storyBody p{margin-top:13px;text-wrap:pretty}
+.storyBody>p:first-child{margin:0}
+.storyBody h3{margin-top:25px}
+.verse{display:block;font:320 clamp(23px,4.4vw,28px)/1.18 News,serif;margin:0 0 16px;color:var(--ivory);text-wrap:balance}
+.return{font:330 19px/1.35 News,serif;color:var(--ivory)}
 nav a{display:flex;justify-content:flex-start;min-height:44px}
 @media (max-width:800px),(orientation:portrait){
  body{background:radial-gradient(ellipse 84% 50% at 46% 25%,#231f24 0%,#11121b 51%,transparent 99%)}
@@ -95,6 +100,6 @@ nav a{display:flex;justify-content:flex-start;min-height:44px}
  .date,#reminder button{font-size:14px}
  #reminder button{gap:7px}
  #access{font-size:12px}
- dialog{padding:38px 22px 25px}
+ #storyTitle{letter-spacing:.14em}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#moon{pointer-events:none}}

@@ -9,7 +9,7 @@
   <meta name="description" content="Original gold paintings by Ellis Liu, each with a digital counterpart that moves with the sky. Public opening on 11 January 2027 at 11:11 am in Bangkok.">
   <link rel="icon" href="./shared/seal-192.png">
   <link rel="apple-touch-icon" href="./shared/seal-180.png">
-  <link rel="stylesheet" href="./opening.css">
+  <link rel="stylesheet" href="./opening.css?v=about2">
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -52,12 +52,17 @@
   <dialog id="story" aria-labelledby="storyTitle">
     <form method="dialog"><button aria-label="Close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form>
     <h2 id="storyTitle">About the collection</h2>
-    <p class="verse">Each painting holds a moment.<br>Its digital twin follows the sky.</p>
-    <p>Ellis Liu paints each mark in gold by hand. Its digital counterpart moves with the Moon through the twenty eight lunar mansions of Chinese astronomy.</p>
-    <p>Explore the collection before you choose to buy. One original painting is assigned at random and revealed after purchase.</p>
-    <h3>Early access</h3>
-    <p>Invited collectors enter on <time datetime="2027-01-10T11:11:00+07:00">10 January at 11:11 am Bangkok time</time>. The remaining works open to everyone 24 hours later.</p>
-    <p id="explain">Signing up is for one public opening notice. It does not reserve a painting or grant early access.</p>
+    <div class="storyBody" tabindex="0" role="region" aria-labelledby="storyTitle">
+      <p><span class="verse">What if a painting could continue to live?</span> INVOCATIONS is a collection of original gold paintings, each accompanied by a living digital artwork that responds to the heavens.</p>
+      <p>Drawing from the Twenty Eight Lunar Mansions of traditional Chinese astronomy, each digital brushstroke is linked to a star. The Moon’s changing position determines how the strokes move through space.</p>
+      <p class="return">Return tomorrow and the painting may have changed.</p>
+      <h3>Collecting</h3>
+      <p>Explore the entire collection. The painting you receive remains a mystery until the moment of purchase.</p>
+      <p>One original is assigned at random and revealed to you, together with its living digital artwork.</p>
+      <h3>Early access</h3>
+      <p>Invited collectors enter on <time datetime="2027-01-10T11:11:00+07:00">10 January at 11:11 am (GMT+7)</time>. The remaining works open to everyone 24 hours later.</p>
+      <p id="explain">Signing up is for one public opening notice. It does not reserve a painting or grant early access.</p>
+    </div>
   </dialog>
   <script defer src="./shared/wordmark.js"></script>
   <script defer src="./opening.js"></script>
