@@ -8,10 +8,74 @@ Ellis:'M1 12Q12 -2 23 12Q12 26 1 12ZM12 8a4 4 0 1 0 .1 0',
 Contact:'M2 5H22V19H2ZM2 5L12 13L22 5'}
 const link=(url,t)=>'<a target="_blank" rel="noopener" href="'+url+'">'+t+'</a>'
 const btn=t=>'<button data-open="'+t+'">'+t+'</button>'
+const liveMail=['ellisliu.art','www.ellisliu.art'].includes(location.hostname)
+const postcard=`
+<div class="letter">
+ <div class="letterhead"><h2>Write to Ellis</h2><span class="postage" aria-hidden="true"></span></div>
+ <form class="postcard" method="post">
+  <label>Your name<input name="name" required autocomplete="name" maxlength="100"></label>
+  <label>Your email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+  <label>Message<textarea name="message" rows="4" maxlength="4000" required></textarea></label>
+  <button type="submit">${liveMail?'Send letter':'Preview delivery'}</button>
+ </form>
+ <div class="receipt" hidden><h3 tabindex="-1"></h3><p>He sorts letters by how much the sender misses you. Bills arrive last.</p><button type="button"></button></div>
+ <p class="mailNote" role="status">${liveMail?'':'Preview only. No email will be sent.'}</p>
+ <div class="addresses">${link('mailto:studio@ellisliu.art','studio@ellisliu.art')}${link('https://instagram.com/ellisliu.art/','Instagram')}${link('https://x.com/ellisliu9','X ↗')}</div>
+</div>`
+function mountLetter(win){
+ const box=win.querySelector('.letter'),form=box.querySelector('form'),send=form.querySelector('button')
+ const note=box.querySelector('.mailNote'),receipt=box.querySelector('.receipt'),again=receipt.querySelector('button')
+ const title=receipt.querySelector('h3'),fields=[...form.querySelectorAll('input,textarea')]
+ let busy=false
+ function lock(v){busy=v;send.disabled=v;fields.forEach(f=>f.readOnly=v);form.setAttribute('aria-busy',v)}
+ form.oninput=e=>{e.target.setCustomValidity('');box.dataset.pose='watch'}
+ again.textContent=liveMail?'Write another letter':'Back to letter'
+ again.onclick=()=>{
+  box.dataset.pose='';receipt.hidden=true;form.hidden=false
+  note.textContent=liveMail?'':'Preview only. No email will be sent.'
+  fields[0].focus()
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(busy)return
+  for(const f of fields){
+   if(!f.value.trim()){f.setCustomValidity('Please fill in this field.');f.reportValidity();return}
+  }
+  const data=Object.fromEntries(fields.map(f=>[f.name,f.value.trim()]))
+  lock(true);box.dataset.pose='stamp';note.textContent=''
+  send.textContent=liveMail?'Sending…':'Stamping…'
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),15000)
+  try{
+   const beat=new Promise(done=>setTimeout(done,750))
+   if(liveMail){
+    const response=await fetch('https://formspree.io/f/xkoakgkk',{
+     method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},
+     body:JSON.stringify({...data,_subject:'Write to Ellis · ellisliu.art'}),signal:controller.signal
+    })
+    if(!response.ok)throw Error()
+   }
+   await beat
+   if(liveMail)form.reset()
+   form.hidden=true;receipt.hidden=false
+   title.textContent=liveMail?'Letter entrusted to Postmaster Lim.':'Delivery preview'
+   note.textContent=liveMail?'':'No email was sent.'
+   box.dataset.pose='deliver';title.focus()
+   if(win.isConnected)archiveFX.cue('pearl',.15)
+  }catch{
+   box.dataset.pose='watch'
+   note.textContent='Couldn’t confirm delivery. Your message is still here. Try again or email Ellis directly.'
+   note.scrollIntoView({block:'nearest'})
+  }finally{
+   clearTimeout(timer);lock(false);send.textContent=liveMail?'Send letter':'Preview delivery'
+  }
+ }
+}
+
 const pages={
 Index:Object.keys(icons).map(btn).join('')+'<button data-action="toggle">Switch between cover and desktop</button>',
 Ellis:'<h2>Ellis Liu</h2><p>Visual artist, creative coder and world builder. I draw in graphite and gold, paint in oils and build worlds you can wander through.</p>'+link('/about/','About the artist')+btn('Contact'),
-Contact:'<h2>Write to Ellis</h2>'+link('mailto:ellisliu91@gmail.com','ellisliu91@gmail.com')+link('https://instagram.com/ellisliu.art/','Instagram'),
+Contact:postcard,
 'GODDESS.EXE':'<img src="../dragon.png" alt="A coiled chrome dragon" style="width:100%"><p>Enlightenment not found.</p>'+btn('Try again'),
 'Try again':'<p>Still looking. Go outside for a moment.</p>'+btn('Worlds'),
 Void:'<div class="void"></div><p>The void is staring back.</p><button data-action="blink">Continue staring</button>',
@@ -54,6 +118,7 @@ function show(t){
   win=document.createElement('article');win.className='win';win.dataset.name=t;win.setAttribute('aria-label',t)
   win.innerHTML='<div class="bar">'+t+'<button aria-label="Close">×</button></div><div class="inside">'+pages[t]+'</div>'
   el('windows').append(win)
+  if(t==='Contact')mountLetter(win)
   if(t==='Ink memory'&&trace){
    const svg=el('glyphCanvas')
    const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))
