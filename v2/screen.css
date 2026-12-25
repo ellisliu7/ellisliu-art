@@ -155,3 +155,7 @@ header{z-index:20}
 
 @media(max-width:720px){#home{gap:6px;letter-spacing:.01em}#home span{font-size:.75rem;max-width:7.1em}.artist-mark{bottom:13%;opacity:.48}.artist-mark .mark-signature{width:93px}}
 @media(max-width:370px){#home span{font-size:.69rem}.artist-mark .mark-signature{width:82px}}
+#postman,.win[data-name="Contact"] .inside:before{background:url(/v2/media/lim.webp) 0 50% / 300% 300% no-repeat;pointer-events:none;width:68px;height:68px}
+#postman{position:fixed;top:0;left:0;z-index:8}
+body:not(:has(#stage.in)) .win[data-name="Contact"] .inside:before{content:"";float:right;margin:-10px -10px 0 0;width:54px;height:54px}
+@media(max-width:480px){body:not(:has(#stage.in)) .win[data-name="Contact"] .inside:before{height:44px;width:44px}}

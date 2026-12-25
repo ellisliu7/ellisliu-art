@@ -1,0 +1,95 @@
+// Optional effects share the archive's opt-in and film priority.
+const archiveFX=(()=>{
+ let ctx,master,active=null,last=-Infinity,ready={}
+ function enable(){
+  try{
+   if(!ctx){
+    ctx=new AudioContext()
+    master=ctx.createGain()
+    master.connect(ctx.destination)
+    for(const name of ['pearl','veil']){
+     fetch('/v2/media/'+name+'.mp3').then(r=>r.arrayBuffer()).then(bytes=>ctx.decodeAudioData(bytes)).then(buf=>ready[name]=buf).catch(()=>{})
+    }
+   }
+   ctx.resume().catch(()=>{})
+  }catch{}
+ }
+ function stop(){if(active){try{active.stop()}catch{} active=null}}
+ function cue(name,volume,rate=1){
+  if(!sound||document.hidden||filmSound||wind.paused||!ready[name]||!ctx||ctx.state!=='running'||performance.now()-last<470)return
+  last=performance.now()
+  if(active){let old=active;old.gainNode.gain.setTargetAtTime(0,ctx.currentTime,.03);old.stop(ctx.currentTime+.15)}
+  const src=ctx.createBufferSource(),level=ctx.createGain()
+  src.buffer=ready[name];src.playbackRate.value=rate;level.gain.value=volume
+  src.connect(level);level.connect(master);src.gainNode=level;active=src
+  src.onended=()=>{if(active===src)active=null}
+  src.start()
+ }
+ return {enable,stop,cue}
+})()
+
+// The postman is a companion, never a replacement for the native pointer.
+;(()=>{
+ const lim=document.createElement('span')
+ lim.id='postman';lim.hidden=true;lim.setAttribute('aria-hidden','true')
+ document.body.append(lim)
+ let pointer=null,x=0,y=0,frame=0,previous=0,rest=0,facing=1,arrived=0
+ function hide(){
+  cancelAnimationFrame(frame);clearTimeout(rest)
+  frame=0;lim.hidden=true;arrived=0
+ }
+ function allowed(){
+  return pointer&&!inside&&!changing&&!motion.matches&&!document.hidden&&
+   !document.querySelector('dialog[open],#windows .win,#soundPanel:not([hidden])')
+ }
+ function walk(time){
+  frame=0
+  if(!allowed())return hide()
+  const dt=Math.min(50,Math.max(1,time-previous))
+  previous=time
+  const dx=pointer.x-x,dy=pointer.y-y,d=Math.hypot(dx,dy)
+  const moving=d>1.5
+  if(moving){
+   const fraction=Math.min(1-Math.exp(-dt/95),dt*1.55/d)
+   x+=dx*fraction;y+=dy*fraction
+   if(Math.abs(dx)>8)facing=dx>0?-1:1
+   arrived=0
+  }else{
+   x=pointer.x;y=pointer.y
+   if(!arrived)arrived=time
+  }
+  const step=Math.floor(time/125)%4
+  const pose=moving?[1,0,2,0][step]:pointer.mail?3:time-arrived>=6000?4:0
+  if(!moving)facing=pointer.side
+  lim.style.backgroundPosition=(pose%3*50)+'% '+(Math.floor(pose/3)*50)+'%'
+  lim.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-(moving&&step%2===0?2:0))+'px,0) scaleX('+facing+')'
+  if(moving)frame=requestAnimationFrame(walk)
+  else if(pose===0)rest=setTimeout(wake,Math.max(10,6010-(time-arrived)))
+ }
+ function wake(){
+  if(!allowed())return hide()
+  if(frame)return
+  clearTimeout(rest)
+  if(lim.hidden){x=pointer.x;y=pointer.y;lim.hidden=false}
+  previous=performance.now()
+  frame=requestAnimationFrame(walk)
+ }
+ document.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'){pointer=null;hide();return}
+  const side=e.clientX<80?1:-1
+  pointer={x:clamp(e.clientX+side*46-34,0,innerWidth-68),
+   y:clamp(e.clientY+(e.clientY>innerHeight-83?-76:10),0,innerHeight-68),
+   side,mail:!!e.target.closest('[data-open="Contact"]')}
+  arrived=0;wake()
+ },{passive:true})
+ function forget(){pointer=null;hide()}
+ document.documentElement.addEventListener('pointerleave',forget)
+ window.addEventListener('blur',forget)
+ window.addEventListener('resize',forget)
+ document.addEventListener('visibilitychange',forget)
+ motion.addEventListener('change',wake)
+ const observer=new MutationObserver(wake)
+ observer.observe(el('windows'),{childList:true})
+ for(const panel of document.querySelectorAll('dialog,#soundPanel'))observer.observe(panel,{attributes:true,attributeFilter:['open','hidden']})
+ stage.addEventListener('archivechange',wake)
+})()
