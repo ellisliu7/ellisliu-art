@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+function openLegacySection(){
+ if (['#collection','#worlds'].includes(location.hash))
+  location.replace('/catalogue.html'+location.search+location.hash)
+}
+openLegacySection()
+window.addEventListener('hashchange',openLegacySection)
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ellis Liu • The Forbidden Archive</title>
+<meta name="theme-color" content="#080807">
+<link rel="preload" href="/paper.png" as="image">
+<link rel="preload" href="/title.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/v2/screen.css?v=20261225-launch">
+<link rel="stylesheet" href="/v2/collection.css?v=20261225-launch">
+</head>
+<body>
+<header>
+<button id="home"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="currentColor" d="M15 0h4l-1 13 9-10 3 3-10 9 14-1v5l-14-1 11 9-4 4-9-11 1 14h-4l1-14-9 11-4-4 11-9-14 1v-5l14 1L4 6l3-3 9 10Z"/></svg><span>Forbidden Archive</span></button>
+<div class="audio-controls">
+<button id="sound" aria-pressed="false" aria-label="Toggle soundscape"><span id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="soundLabel">Sound off</span></button>
+<button id="soundOptions" aria-label="Choose soundscape" aria-expanded="false" aria-controls="soundPanel" title="Choose soundscape">···</button>
+<div id="soundPanel" role="group" aria-label="Choose a soundscape" hidden>
+<div class="sound-panel-head"><strong>Soundscape</strong><button id="closeSound" aria-label="Close sound options">×</button></div>
+<button class="sound-choice" data-track="signal"><span>Oracle Signal</span><small>Electronic · hypnotic · otherworldly</small></button>
+<button class="sound-choice" data-track="silk"><span>Silk &amp; Smoke</span><small>Ancient strings · intimate · haunting</small></button>
+<button class="sound-choice" data-track="original"><span>Original archive</span><small>The original atmosphere</small></button>
+<button id="muteSound" class="mute-sound">Mute sound</button>
+</div>
+</div>
+<button data-open="Index">Index</button>
+<button data-open="Contact">Contact</button>
+</header>
+<main id="stage">
+<div id="room" inert>
+<div class="sky"></div>
+<div class="artist-mark" aria-label="Signed by Ellis Liu"><img class="mark-signature" src="/v2/brand-signature.png" alt="Ellis Liu"><img class="mark-seal" src="/v2/brand-seal.svg" alt=""></div>
+<button id="feed" aria-label="Place a pearl for the dragon"></button>
+<canvas id="flight"></canvas>
+<div id="desk"></div>
+<div id="pearls"><span id="hint">Tap the sky to feed the dragon</span><div id="count" aria-live="polite"></div></div>
+<button id="hide" aria-pressed="false">Hide icons</button>
+</div>
+<div id="cover">
+<button id="plate" aria-label="Enter the landscape behind the dragon">
+<div id="drawing"><span class="slice g1"></span><span class="slice g3"></span></div>
+</button>
+<div id="title">
+<p>Visual artist <em>×</em> Creative coder</p>
+<h1>ELLIS<br>LIU</h1>
+<button id="seal" aria-label="Secret Liu seal">刘</button>
+<button id="enter"><svg viewBox="0 0 42 24" aria-hidden="true"><path d="M1 12Q21 -10 41 12Q21 34 1 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="12" r="7" fill="currentColor"/><circle cx="23" cy="10" r="2" fill="#111"/></svg>Open archive</button>
+</div>
+</div>
+<div id="lens"></div><div id="rim"></div>
+<canvas id="dust"></canvas>
+</main>
+<footer><button data-open="Artworks">Artworks</button><button data-open="Worlds">Worlds</button><button data-open="Games">Games</button><button data-open="Films">Films</button></footer>
+<div id="windows"></div>
+<dialog id="collection" aria-label="Explore the archive">
+ <div class="shelf-head">
+  <div class="tabs" role="group" aria-label="Archive sections"></div>
+  <button id="closeCollection" aria-label="Close archive section"><span>Close </span>×</button>
+ </div>
+ <div class="collection-body">
+  <section class="feature" aria-label="Selection">
+   <div id="display"></div>
+   <div class="details">
+    <div aria-live="polite"><h2 id="selectedTitle"></h2><p id="selectedMeta"></p></div>
+    <div id="actions"></div>
+   </div>
+  </section>
+  <aside class="shelf">
+   <div class="shelf-title"><span id="collectionTitle"></span><span id="position"></span></div>
+   <div id="choices"></div>
+   <div id="browse"><button id="previousItem">Prev</button><button id="nextItem">Next</button></div>
+  </aside>
+ </div>
+</dialog>
+<dialog id="gallery" aria-label="Full artwork">
+<div class="bar"><span>Original artworks</span><button id="closeGallery">Close ×</button></div>
+<button id="photo" aria-label="Zoom into the artwork"><img alt="" id="work"><span id="loadStatus" role="status"></span></button>
+<div id="caption"><h2 id="name"></h2><div id="info"></div></div>
+<nav><button id="prev">Prev</button><span id="number"></span><button id="next">Next</button><button id="zoom">Zoom +</button><a target="_blank" rel="noopener" href="/catalogue.html#collection">Catalogue</a></nav>
+</dialog>
+<audio id="wind" loop preload="none" src="/v2/oracle-signal.mp3"></audio>
+<script src="/v2/flight.js"></script><script src="/v2/site.js?v=20261225-launch"></script><script src="/v2/collection.js?v=20261225-launch"></script>
+</body></html>

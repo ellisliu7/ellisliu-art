@@ -1,0 +1,195 @@
+const icons={
+Artworks:'M2 20H22 M12 18Q5 11 12 3Q19 11 12 18M12 18Q3 18 2 8L9 12M12 18Q21 18 22 8L15 12',
+Worlds:'M1 19L8 7L14 16L17 12L23 19ZM6 11L9 12L10 10 M18 3a3 3 0 1 0 .1 0',
+Games:'M5 7H19Q21 7 22 10L23 16Q24 21 20 19L16 15H8L4 19Q0 21 1 16L2 10Q3 7 5 7ZM6 10V16M3 13H9M17 11H17.5M20 14H20.5',
+Films:'M2 5H22V19H2ZM10 9L15 12L10 15ZM5 5V19M19 5V19',
+
+Ellis:'M1 12Q12 -2 23 12Q12 26 1 12ZM12 8a4 4 0 1 0 .1 0',
+Contact:'M2 5H22V19H2ZM2 5L12 13L22 5'}
+const link=(url,t)=>'<a target="_blank" rel="noopener" href="'+url+'">'+t+'</a>'
+const btn=t=>'<button data-open="'+t+'">'+t+'</button>'
+const pages={
+Index:Object.keys(icons).map(btn).join('')+'<button data-action="toggle">Switch between cover and desktop</button>',
+Ellis:'<h2>Ellis Liu</h2><p>Visual artist, creative coder and world builder. I draw in graphite and gold, paint in oils and build worlds you can wander through.</p>'+link('/about/','About the artist')+btn('Contact'),
+Contact:'<h2>Write to Ellis</h2>'+link('mailto:ellisliu91@gmail.com','ellisliu91@gmail.com')+link('https://instagram.com/ellisliu.art/','Instagram'),
+'GODDESS.EXE':'<img src="../dragon.png" alt="A coiled chrome dragon" style="width:100%"><p>Enlightenment not found.</p>'+btn('Try again'),
+'Try again':'<p>Still looking. Go outside for a moment.</p>'+btn('Worlds'),
+Void:'<div class="void"></div><p>The void is staring back.</p><button data-action="blink">Continue staring</button>',
+'Room 007':'<h2>Room 007</h2><p>He kept a record of every pearl you fed him.</p>'+btn('Ink memory')+link('https://ancienttemenos.art/','A door left unlocked'),
+'Ink memory':''}
+el('desk').innerHTML=Object.entries(icons).map(([t,path])=>'<button data-open="'+t+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg><span>'+t+'</span></button>').join('')
+let z=10,stamp=0,trace=null
+try{trace=JSON.parse(localStorage.getItem('archive.ink.v2'))}catch{}
+function saveTrace(data){
+ trace=data.slice()
+ try{localStorage.setItem('archive.ink.v2',JSON.stringify(trace))}catch{}
+}
+function inkMemory(){
+ if(!trace)return '<h2>Ink memory</h2><p>Seven pearls make one mark. Touch seven places in the sky and wait for him to swallow each pearl.</p><button data-action="start">Enter the landscape</button>'
+ const coords=trace.map(([x,y],i)=>[48+x*302,48+y*304])
+ const parts=[]
+ for(let i=0;i<6;i++){
+   const [x,y]=coords[i],[u,v]=coords[i+1],bend=Math.hypot(x-u,y-v)*.23
+   const cx=(x+u)/2+(i%2?bend:-bend),cy=(y+v)/2+(i%3-1)*bend
+   parts.push('<path fill="#dcb677" d="M'+x+' '+y+'Q'+cx+' '+cy+' '+u+' '+v+'Q'+(cx+2+i*2)+' '+(cy-8)+' '+x+' '+y+'"/>')
+ }
+ coords.forEach(([x,y],i)=>parts.push('<circle cx="'+x+'" cy="'+y+'" r="'+(2+i/2)+'" fill="#fae6aa"/>'))
+ return '<svg id="glyphCanvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 415"><rect width="400" height="415" fill="#0d0c0b"/><circle cx="200" cy="193" r="153" fill="none" stroke="#5e4832"/>'+parts.join('')+'<text x="28" y="387" fill="#d3c6ae" font-size="12" font-family="monospace">ELLIS LIU   /   INK MEMORY</text><text x="345" y="388" font-size="25" fill="#ff3928">刘</text></svg><a id="saveInk" download="Ink-memory.svg">Save my glyph · SVG</a><button data-action="start">Draw another</button>'
+}
+const panes=()=>[...el('windows').children]
+function place(win,x,y){
+ const top=stage.offsetTop
+ win.style.left=clamp(x,5,innerWidth-win.offsetWidth-5)+'px'
+ win.style.top=clamp(y,top+4,top+h-win.offsetHeight-5)+'px'
+}
+function closeAll(){el('windows').replaceChildren();el('gallery').close();el('collection').close()}
+function show(t){
+ if(changing)return
+ if(Object.hasOwn(sections,t)){openCollection(t);return}
+ if(t==='Ink memory')pages[t]=inkMemory()
+ let win=panes().find(p=>p.dataset.name===t)
+ if(innerWidth<700||t==='Room 007'||t==='Ink memory'){closeAll();win=null}
+ if(!win){
+  win=document.createElement('article');win.className='win';win.dataset.name=t;win.setAttribute('aria-label',t)
+  win.innerHTML='<div class="bar">'+t+'<button aria-label="Close">×</button></div><div class="inside">'+pages[t]+'</div>'
+  el('windows').append(win)
+  if(t==='Ink memory'&&trace){
+   const svg=el('glyphCanvas')
+   const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))
+   el('saveInk').href=url
+   const hold=new Image();hold.src=url;hold.id='glyphCanvas';hold.alt='Gold ink memory drawn from seven pearl positions'
+   svg.replaceWith(hold)
+  }
+  place(win,(innerWidth-win.offsetWidth)/2+(panes().length-1)*24,(innerHeight-win.offsetHeight)/2+(panes().length-1)*24)
+  const bar=win.firstChild
+  bar.firstElementChild.onclick=()=>win.remove()
+  win.onpointerdown=()=>win.style.zIndex=++z
+  bar.onpointerdown=e=>{
+   if(e.target!==bar)return
+   const x=e.clientX-win.offsetLeft,y=e.clientY-win.offsetTop
+   bar.setPointerCapture(e.pointerId);bar.onpointermove=p=>place(win,p.clientX-x,p.clientY-y)
+   bar.onlostpointercapture=()=>bar.onpointermove=null
+  }
+ }
+ win.style.zIndex=++z;win.querySelector('button').focus({preventScroll:true})
+}
+function zen(quiet){
+ el('room').classList.toggle('quiet',quiet);el('desk').inert=quiet
+ el('hide').textContent=quiet?'Show icons':'Hide icons';el('hide').setAttribute('aria-pressed',quiet)
+}
+el('hide').onclick=()=>zen(!el('desk').inert)
+el('seal').onclick=()=>{
+ stamp++;el('seal').textContent=stamp
+ if(stamp===7){
+   stamp=0;el('seal').textContent='刘';show('Room 007')
+   if(!trace)el('windows').querySelector('p').textContent='The dragon left a door open. And a very long receipt.'
+ }
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.dataset.open)show(b.dataset.open)
+ switch(b.dataset.action){
+
+  case 'toggle': inside?leave():enter();break
+  case 'start':closeAll();zen(false);enter();break
+  case 'blink':b.previousElementSibling.textContent='The void blinked. You win.';b.remove();break
+ }
+})
+const wind=el('wind'), soundPanel=el('soundPanel'), soundOptions=el('soundOptions')
+const soundTracks={
+ original:{src:'/v2/wind.mp3',name:'Original archive'},
+ silk:{src:'/v2/silk-smoke.mp3',name:'Silk & Smoke'},
+ signal:{src:'/v2/oracle-signal.mp3',name:'Oracle Signal'}
+}
+let sound=false, selectedSound='signal', audioRequest=0, filmSound=false
+try{const remembered=localStorage.getItem('archive.soundscape.v2'); if(Object.hasOwn(soundTracks,remembered))selectedSound=remembered}catch{}
+wind.src=soundTracks[selectedSound].src
+function syncSoundUI(message){
+ el('soundLabel').textContent=message||(sound?'Sound on':'Sound off')
+ el('sound').setAttribute('aria-pressed',String(sound))
+ el('sound').setAttribute('aria-label',(sound?'Mute ':'Play ')+soundTracks[selectedSound].name)
+ soundPanel.querySelectorAll('.sound-choice').forEach(b=>{
+  b.setAttribute('aria-pressed',String(b.dataset.track===selectedSound))
+  b.classList.toggle('playing',sound&&b.dataset.track===selectedSound)
+ })
+ el('muteSound').disabled=!sound
+}
+function openSound(open){
+ soundPanel.hidden=!open; soundOptions.setAttribute('aria-expanded',String(open))
+ if(open)soundPanel.querySelector('[data-track="'+selectedSound+'"]').focus({preventScroll:true})
+}
+function muteSound(){
+ audioRequest++;wind.pause();sound=false;syncSoundUI()
+}
+async function playSound(track){
+ if(!Object.hasOwn(soundTracks,track))return
+ const request=++audioRequest
+ if(selectedSound!==track){wind.pause();selectedSound=track;wind.src=soundTracks[track].src}
+ sound=false;syncSoundUI('Loading sound')
+ try{
+   wind.volume=.63;await wind.play()
+   if(request!==audioRequest)return
+   sound=true;syncSoundUI()
+   try{localStorage.setItem('archive.soundscape.v2',track)}catch{}
+ }catch{
+   if(request===audioRequest){sound=false;syncSoundUI('Sound unavailable')}
+ }
+}
+syncSoundUI()
+el('sound').onclick=()=>sound?muteSound():playSound(selectedSound)
+soundOptions.onclick=()=>openSound(soundPanel.hidden)
+el('closeSound').onclick=()=>{openSound(false);soundOptions.focus()}
+el('muteSound').onclick=muteSound
+soundPanel.querySelectorAll('.sound-choice').forEach(b=>b.onclick=()=>playSound(b.dataset.track))
+document.addEventListener('pointerdown',e=>{if(!soundPanel.hidden&&!e.target.closest('.audio-controls'))openSound(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!soundPanel.hidden){openSound(false);soundOptions.focus()}})
+function syncBackgroundSound(){
+ if(!sound||document.hidden||filmSound){wind.pause();return}
+ if(wind.paused)wind.play().catch(()=>{})
+}
+function setFilmSound(active){filmSound=active;syncBackgroundSound()}
+document.addEventListener('visibilitychange',syncBackgroundSound)
+let current=0,zoom=false
+const gallery=el('gallery'),pic=el('work')
+function view(step){
+ current=(current+step+works.length)%works.length;setZoom(false)
+ const {title,meta,img,shape}=works[current]
+ el('loadStatus').textContent='Loading artwork…';pic.style.opacity=0
+ el('name').textContent=title;el('info').textContent=meta;el('number').textContent=(current+1)+' / '+works.length
+ pic.alt=title+' by Ellis Liu'
+ pic.onload=()=>{pic.style.opacity=1;el('loadStatus').textContent='';el('zoom').disabled=false}
+ pic.onerror=()=>{el('loadStatus').textContent='This image is unavailable here. Open Catalogue to view the original.';el('zoom').disabled=true}
+ pic.className=shape||'';pic.src=img
+}
+function openGallery(index){current=index;gallery.showModal();view(0)}
+function origin(e){
+ const frame=el('photo').getBoundingClientRect()
+ const r={left:frame.x+pic.offsetLeft,top:frame.y+pic.offsetTop,width:pic.offsetWidth,height:pic.offsetHeight}
+ pic.style.transformOrigin=clamp((e.clientX-r.left)/r.width*100,0,100)+'% '+clamp((e.clientY-r.top)/r.height*100,0,100)+'%'
+}
+function setZoom(active){
+ zoom=active;pic.style.transform='scale('+(zoom?2.35:1)+')'
+ el('zoom').textContent=zoom?'Zoom −':'Zoom +';el('photo').style.cursor=zoom?'zoom-out':'zoom-in'
+ el('photo').setAttribute('aria-label',zoom?'View full artwork':'Zoom into the artwork')
+}
+el('photo').onclick=e=>{if(e.detail)origin(e);setZoom(!zoom)}
+el('photo').onpointermove=e=>{if(zoom)origin(e)}
+gallery.onclose=()=>{if(el('collection').open&&current!==picked)selectItem(current)}
+el('zoom').onclick=()=>{pic.style.transformOrigin='center';setZoom(!zoom)}
+el('prev').onclick=()=>view(-1);el('next').onclick=()=>view(1);el('closeGallery').onclick=()=>gallery.close()
+addEventListener('keydown',e=>{
+ if(gallery.open){
+  if(e.key==='ArrowLeft')view(-1)
+  if(e.key==='ArrowRight')view(1)
+  return
+ }
+ if(el('collection').open)return
+ if(e.key==='Escape'){
+  const top=panes().sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
+  if(top)top.remove()
+  else if(inside)leave()
+ }
+})
+addEventListener('resize',()=>panes().forEach(p=>place(p,p.offsetLeft,p.offsetTop)))

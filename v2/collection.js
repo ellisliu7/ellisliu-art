@@ -1,0 +1,222 @@
+const media = file => '/v2/media/' + file
+const works = [
+  ['Venus', '2026 · Graphite, charcoal & gold on paper · 38.5 × 56.5 cm', 'venus-art.jpg', '', 'venus'],
+  ['Ganymede', '2026 · Graphite and gold acrylic on paper · 42 × 60 cm', 'ganymede-art.jpg', '', 'ganymede'],
+  ['Portal of Infinite Reflections', '2025 · Oil & resin on canvas · Ø 80 cm', 'portal.jpg', 'round'],
+  ['Lemuria Awakening', '2025 · Oil & resin on canvas · Ø 80 cm', 'lemuria.jpg', 'round'],
+  ['The Glitch Between Realms', '2025 · Oil & resin on canvas · Ø 80 cm', 'glitch.jpg', 'round'],
+  ['Divine Feminine and Masculine', '2025 · Oil on canvas · Ø 40 cm', 'divine.jpg', 'round'],
+  ['Dreamscape', '2025 · Oil on canvas · Ø 40 cm', 'dreamscape.png', 'masked'],
+  ['Eye of Cleopatra', '2025 · Oil on canvas · Ø 40 cm', 'cleopatra.png', 'masked'],
+  ['Birth and Beginnings', '2024 · Oil on canvas · 46 × 46 cm', 'birth.png'],
+  ['Evolution and Growth', '2024 · Oil on canvas · 46 × 46 cm', 'evolution.jpg']
+].map(([title,meta,file,shape,process]) => ({title,meta,img:media(file),shape,process}))
+
+const movie = (title,meta,id,extra={}) => ({title,meta,id,img:media(id+'.jpg'),...extra})
+const sections = {
+  Artworks:works,
+  Worlds:[
+    movie('Ubikistan','Meet the strange, tender inhabitants of Ubikistan. Walkthrough · 0:29','ubikistan',{url:'https://ubikistan.ellisliu.art/',action:'Enter Ubikistan'}),
+    {title:'UBIK Moon',meta:'Land on the Moon and hunt for hidden arcade games.',img:media('moon-run.jpg'),url:'https://moon.ellisliu.art/',action:'Enter UBIK Moon'},
+    {title:'UBIK × AIXBT: Journeys to Ancient Temenos',meta:'Follow UBIK and AIXBT across the threshold of an ancient sanctuary.',img:media('temple-portal.jpg'),url:'https://journeys.ancienttemenos.art/',action:'Enter the journey',process:'temenos'},
+    {title:'Kastleveo',meta:'Step into Pronoia. What if the universe is conspiring in your favour?',img:media('pronoia.jpg'),url:'https://kastleveo.ellisliu.art/',action:'Enter Kastleveo'}
+  ],
+  Games:[
+    {title:'UBIK Arcade',meta:'Game collection',img:media('moon-run.jpg'),url:'https://moon.ellisliu.art/arcade/',action:'Open arcade'},
+    {title:'Moon Run',meta:'UBIK Moon · Arcade game',img:media('moon-run.jpg'),url:'https://moon.ellisliu.art/moonrun/',action:'Play Moon Run'},
+    movie('UBIK Hotel','Pixel art · Prototype walkthrough · 0:24','hotel',{thumb:media('hotel-poster.png'),poster:media('hotel-poster.png')})
+  ],
+  Films:[
+    movie('Ancient Temenos × UBIK','Short film · 2:20','temenos',{cross:['Enter the world','Worlds',2]}),
+    movie('Journeys','Teaser · 0:19','journeys'),
+    movie('Venus','In the studio · 0:19','venus',{cross:['See drawing','Artworks',0]}),
+    movie('Ganymede','In the studio · 0:54','ganymede',{cross:['See drawing','Artworks',1]})
+  ],
+  Experiments:[
+    movie('UBIK Player One','Two animation styles · 0:12','player',{alternate:'flat'}),
+    movie('Persephone','Motion study · 0:05','persephone'),
+    {title:'Feed the dragon',meta:'Place seven pearls in the sky.',img:'/v2/temple.png',run:'feed',action:'Enter the sky'},
+    {title:'Ink memory',meta:'A glyph drawn from the path of seven pearls.',symbol:'ink',run:'Ink memory',action:'Reveal glyph'},
+    {title:'GODDESS.EXE',meta:'Enlightenment utility · Experimental build',img:'/dragon.png',run:'GODDESS.EXE',action:'Run'},
+    {title:'Void',meta:'A staring contest.',symbol:'eye',run:'Void',action:'Begin'}
+  ]
+}
+const shelf=el('collection'), display=el('display'), actions=el('actions'), choices=el('choices')
+let section, picked, playing, variant
+const ordinal=n=>String(n).padStart(2,'0')
+function control(parent,label,handler,href){
+  const item=document.createElement(href?'a':'button')
+  item.textContent=label
+  if(href){item.href=href;item.target='_blank';item.rel='noopener noreferrer'}
+  if(handler)item.onclick=handler
+  parent.append(item)
+  return item
+}
+function visual(item){
+  if(item.symbol){
+    const wrap=document.createElement('span')
+    wrap.className='symbol'
+    const marks=item.symbol==='ink'
+      ? '<circle cx="50" cy="50" r="45" stroke-width=".4"/><path fill="currentColor" stroke="none" d="M19 51Q60 26 71 20Q39 42 19 51 M71 20Q43 86 34 79Q45 76 71 20 M34 79Q34 56 52 48Q29 47 34 79 M28 34Q59 42 79 64Q59 31 28 34 M62 48Q58 69 36 72Q52 71 62 48"/><circle cx="74" cy="74" r="2"/>'
+      : '<path d="M4 50 Q50 3 96 50 Q50 97 4 50Z"/><circle cx="50" cy="50" r="23"/><circle fill="currentColor" r="7" cx="50" cy="50"/>'
+    wrap.innerHTML='<svg aria-hidden="true" viewBox="0 0 100 100" stroke="currentColor" stroke-width="1.5" fill="none">'+marks+'</svg>'
+    return wrap
+  }
+  const img=new Image()
+  img.alt=''
+  img.decoding='async'
+  img.src=item.img
+  img.className=item.shape||''
+  return img
+}
+function releasePlayer(){
+  if(!playing)return
+  playing.pause()
+  playing.removeAttribute('src')
+  playing.load()
+  playing=null
+  setFilmSound(false)
+}
+function startMovie(item){
+  const video=document.createElement('video')
+  video.controls=true
+  video.playsInline=true
+  video.setAttribute('aria-label',item.title)
+  video.poster=media(variant+'.jpg')
+  video.src=media(variant+'.mp4')
+  video.onerror=()=>{
+    if(playing!==video||!video.hasAttribute('src'))return
+    const message=document.createElement('p')
+    message.textContent='Couldn’t play this clip. '
+    control(message,'Open video file',null,video.src)
+    display.replaceChildren(message)
+    setFilmSound(false)
+  }
+  playing=video
+  const filmState=active=>{if(playing===video)setFilmSound(active)}
+  video.addEventListener('play',()=>filmState(true))
+  video.addEventListener('pause',()=>filmState(false))
+  video.addEventListener('ended',()=>filmState(false))
+  display.replaceChildren(video)
+  video.play().catch(()=>filmState(false))
+}
+function swapStyle(item,button){
+  variant=variant===item.id?item.alternate:item.id
+  button.textContent=variant===item.id?'Switch to 2D':'Switch to 3D'
+  if(!playing){
+    display.querySelector('img').src=media(variant+'.jpg')
+    return
+  }
+  const video=playing, time=video.ended?0:video.currentTime, resume=!video.paused
+  video.pause()
+  video.poster=media(variant+'.jpg')
+  video.src=media(variant+'.mp4')
+  video.currentTime=time
+  if(resume)video.play().catch(()=>{})
+}
+function preview(item){
+  display.replaceChildren()
+  const selectable=section==='Artworks'||item.id||item.run||item.url
+  const holder=document.createElement(selectable?'button':'div')
+  holder.className='exhibit'
+  holder.append(visual(item))
+  display.append(holder)
+  if(item.id){
+    holder.setAttribute('aria-label','Play '+item.title)
+    const play=document.createElement('span')
+    play.className='play'
+    holder.append(play)
+    holder.onclick=()=>startMovie(item)
+  }else if(section==='Artworks'){
+    holder.setAttribute('aria-label','View '+item.title+' in full')
+    holder.onclick=()=>openGallery(picked)
+    holder.classList.add('enlarge')
+  }else{
+    holder.setAttribute('aria-label',item.action)
+    holder.onclick=()=>actions.firstElementChild.click()
+  }
+}
+function selectItem(index){
+  const list=sections[section]
+  picked=(index+list.length)%list.length
+  const item=list[picked]
+  releasePlayer()
+  variant=item.id
+  el('selectedTitle').textContent=item.title
+  el('selectedMeta').textContent=item.meta
+  el('position').textContent=ordinal(picked+1)+' / '+ordinal(list.length)
+  Array.from(choices.children).forEach((entry,i)=>entry.setAttribute('aria-pressed',i===picked))
+  const active=choices.children[picked]
+  if(shelf.open)active.scrollIntoView({block:'nearest'})
+  actions.replaceChildren()
+  if(section==='Artworks')control(actions,'View larger',()=>openGallery(picked))
+  if(item.url)control(actions,item.action,null,item.url)
+  if(item.more)control(actions,item.more[0],null,item.more[1])
+  if(item.process)control(actions,item.process==='temenos'?'See film':'In the studio',()=>openCollection('Films',sections.Films.findIndex(f=>f.id===item.process)))
+  if(item.cross)control(actions,item.cross[0],()=>openCollection(item.cross[1],item.cross[2]))
+  if(item.alternate)control(actions,'Switch to 2D',e=>swapStyle(item,e.currentTarget))
+  if(item.poster)control(actions,'View poster',e=>{
+    const button=e.currentTarget
+    if(button.dataset.poster){
+      preview(item);button.textContent='View poster';delete button.dataset.poster
+    }else{
+      releasePlayer()
+      const img=visual({img:item.poster})
+      img.alt='UBIK Hotel poster'
+      display.replaceChildren(img)
+      button.dataset.poster='yes';button.textContent='Walkthrough'
+    }
+  })
+  if(item.run)control(actions,item.action,()=>{
+    shelf.close()
+    if(item.run==='feed'){closeAll();zen(false);enter()}
+    else show(item.run)
+  })
+  preview(item)
+}
+function openCollection(name,index=0){
+  const focusHere=!!actions.contains(document.activeElement)
+  section=name
+  if(!shelf.open){
+    aim=portalR=0;aperture(0,0,0)
+    shelf.showModal()
+  }
+  for(const tab of shelf.querySelectorAll('.tabs button'))tab.setAttribute('aria-pressed',tab.textContent===section)
+  el('collectionTitle').textContent=section
+  choices.replaceChildren()
+  sections[name].forEach((item,i)=>{
+    const row=control(choices,'',()=>selectItem(i))
+    const title=document.createElement('span')
+    title.textContent=item.title
+    const thumb=visual(item.thumb?{img:item.thumb}:item)
+    thumb.classList.add('thumb')
+    if(thumb.tagName==='IMG')thumb.loading='lazy'
+    row.append(thumb,title)
+  })
+  const extra=name==='Films'?['YouTube','https://youtube.com/@ancienttemenos']:name==='Artworks'?['Catalogue','/catalogue.html#collection']:null
+  el('browse').querySelector('a')?.remove()
+  if(extra)control(el('browse'),extra[0],null,extra[1])
+  choices.scrollTop=0
+  selectItem(index)
+  if(focusHere)display.querySelector('button')?.focus({preventScroll:true})
+}
+for(const name of Object.keys(sections).filter(name=>name!=='Experiments'))control(shelf.querySelector('.tabs'),name,()=>openCollection(name))
+el('closeCollection').onclick=()=>shelf.close()
+el('previousItem').onclick=()=>selectItem(picked-1)
+el('nextItem').onclick=()=>selectItem(picked+1)
+shelf.addEventListener('keydown',e=>{
+  if(e.target.tagName==='VIDEO'||e.altKey||e.ctrlKey||e.metaKey)return
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault()
+    const focusList=choices.contains(document.activeElement)
+    selectItem(picked+(e.key==='ArrowRight'?1:-1))
+    if(focusList)choices.children[picked].focus({preventScroll:true})
+  }
+})
+shelf.onclose=()=>{
+  if(shelf.open)return
+  releasePlayer()
+  display.replaceChildren()
+  choices.replaceChildren()
+  syncBackgroundSound()
+}
