@@ -29,15 +29,15 @@ const sections = {
   Films:[
     movie('ubik:native','Short film · 0:19','native',{
       post:'https://x.com/ellisliu9/status/2133829210267631638',
-      clips:['https://video.twimg.com/amplify_video/2133827785881948160/vid/avc1/1920x1080/INmmA26x5NFdsVib.mp4?tag=29']
+      clips:[media('ubik-native.mp4')]
     }),
     movie('A Tour of UBIK','Four clips · Ubikistan, UBIK Moon, Ancient Temenos & UBIK Arcade','tour',{
       post:'https://x.com/ellisliu9/status/2126209524025729427',
       clips:[
-        'https://video.twimg.com/amplify_video/2126209455520153601/vid/avc1/1280x720/yD4lhhT0-m_oDa4q.mp4?tag=29',
-        'https://video.twimg.com/amplify_video/2126209455549521920/vid/avc1/1280x720/qW9hK94u_jIXythW.mp4?tag=29',
-        'https://video.twimg.com/amplify_video/2126209455524286464/vid/avc1/1280x720/GXT-Ck4Bk-d5iKtY.mp4?tag=29',
-        'https://video.twimg.com/amplify_video/2126209455536979968/vid/avc1/1280x720/P_b4ZSHFcyNX4Owz.mp4?tag=29'
+        media('ubik-tour-1.mp4'),
+        media('ubik-tour-2.mp4'),
+        media('ubik-tour-3.mp4'),
+        media('ubik-tour-4.mp4')
       ]
     }),
     movie('Ancient Temenos × UBIK','Short film · 2:20','temenos',{cross:['Enter the world','Worlds',2]}),
