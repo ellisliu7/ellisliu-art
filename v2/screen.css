@@ -39,6 +39,10 @@ h1{font:var(--fs)/.79 Bebas;letter-spacing:-.042em;margin:.14em 0 .055em -.015em
 #seal{position:absolute;bottom:calc(var(--fs)*.16 + 48px);left:calc(var(--fs)*.8);font:bold calc(var(--fs)*.2)/1 serif;border-radius:10% 4% 14% 5%;border:4px double var(--red);color:var(--red);padding:.02em;min-width:1.23em;transform:rotate(-4deg);transition:transform .25s}
 #seal:hover{transform:rotate(6deg)}
 #enter{font-weight:bold;font-size:clamp(1rem,1.28vw,1.4rem);height:48px;gap:16px;border-bottom:1px solid var(--red)}
+#opening-actions{display:flex;align-items:center;gap:clamp(1.25rem,2.4vw,2.5rem)}
+#invocations{display:none;pointer-events:auto;align-items:center;min-height:48px;font-size:clamp(.875rem,1.05vw,1.125rem);letter-spacing:.08em;color:var(--gold);border-bottom:1px solid #f6c77a66}
+#invocations:hover,#invocations:focus-visible{color:var(--paper);border-color:currentColor}
+@media(min-width:22em) and (orientation:portrait),(min-width:64em){#invocations{display:flex}}
 #enter svg{width:2em;color:var(--red);transition:transform .35s}
 #enter:hover svg{transform:scaleY(.12)}
 #dust,#flight,#lens,#rim{pointer-events:none}
