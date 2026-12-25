@@ -22,7 +22,12 @@
   const access = $('access');
   const before = access.textContent;
   const story = $('story');
-  $('about').onclick = () => story.showModal();
+  $('about').onclick = () => {
+    story.showModal();
+    $('brushwork').preload = 'metadata';
+    story.querySelector('.storyBody').scrollTop = 0;
+  };
+  story.addEventListener('close', () => $('brushwork').pause());
   story.addEventListener('click', e => {
     if (e.target !== story) return;
     const b = story.getBoundingClientRect();
@@ -91,6 +96,50 @@
       '<defs><linearGradient id="gold" x1="0" x2=".15" y1="0" y2="1"><stop stop-color="#ffe4a8"/><stop offset=".21" stop-color="#fffbe1"/><stop offset=".6" stop-color="#fff4cd"/><stop offset="1" stop-color="#ffdf9e"/></linearGradient>'+
       '<radialGradient id="shine"><stop stop-color="#ffffef"/><stop offset=".1" stop-color="#fffbd3"/><stop offset=".36" stop-color="#ffe299" stop-opacity=".43"/><stop offset="1" stop-color="#ffbe65" stop-opacity="0"/></radialGradient></defs>'+
       '<g fill-rule="evenodd" fill="url(#gold)">'+mark.drawing+'</g>'+
-      glints.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#shine)"/>').join('')+'</svg>';
+      '<g class="glints">'+glints.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#shine)"/>').join('')+'</g></svg>';
   }
+
+  // Only the title and its caption float. Keep the clock and all tap targets still.
+  const type = $('type');
+  if (!type) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const style = type.style;
+  let px=0, py=0, x=0, y=0, frame=0, last=0;
+  function release(){ px=py=0; }
+  function follow(e){
+    if (!e.isPrimary || story.open || reduced.matches) return;
+    px = Math.max(-1,Math.min(1,2*e.clientX/innerWidth-1));
+    py = Math.max(-1,Math.min(1,2*e.clientY/innerHeight-1));
+  }
+  function float(ms){
+    frame = requestAnimationFrame(float);
+    if (ms-last < 32) return;
+    const ease = 1-Math.exp(-Math.min(64,ms-last)/410);
+    last=ms;
+    const width = Math.min(1,innerWidth/950);
+    x += (width*(7*px + 2.7*Math.sin(ms*.00038))-x)*ease;
+    y += (width*(4*py + 2.5*Math.sin(ms*.00051))-y)*ease;
+    for(const [key,v] of [['sx',-x*1.6],['sy',-y*1.3],['gx',x*.21],['gy',y*.23]]){
+      const value=v.toFixed(1)+'px';
+      if(style.getPropertyValue('--'+key)!==value) style.setProperty('--'+key,value);
+    }
+    style.transform='perspective(1100px) translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotateY('+(x*.23).toFixed(2)+'deg) rotateX('+(-y*.19).toFixed(2)+'deg)';
+  }
+  function rest(){
+    cancelAnimationFrame(frame);
+    release();
+    if(reduced.matches){
+      type.removeAttribute('style');
+      x=y=0;
+    } else if(!document.hidden && !story.open) frame=requestAnimationFrame(float);
+  }
+  window.addEventListener('pointermove',follow,{passive:true});
+  window.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')release();});
+  window.addEventListener('pointercancel',release);
+  document.documentElement.addEventListener('pointerleave',release);
+  reduced.addEventListener('change',rest);
+  document.addEventListener('visibilitychange',rest);
+  story.addEventListener('close',rest);
+  $('about').addEventListener('click',rest);
+  rest();
 })();

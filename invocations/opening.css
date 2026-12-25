@@ -1,3 +1,4 @@
+@font-face{font-family:Geist;src:url(./shared/assets/geist-mono.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:DM;src:url(./shared/assets/dm-sans-latin-wght-normal.woff2);font-weight:100 1000;font-display:swap}
 @font-face{font-family:News;src:url(https://cdn.jsdelivr.net/fontsource/fonts/newsreader:vf@5.3.0/latin-opsz-normal.woff2);font-weight:200 800;font-display:swap}
 :root{color-scheme:dark;--ivory:#f5ebd8;--light:#ffdb98;--soft:#bdb5a9;--edge:clamp(24px,3.65vw,78px)}
@@ -24,19 +25,25 @@ figure{position:absolute;inset:0 auto 0 0;width:56%;pointer-events:none;display:
 #still img{width:20%}
 .ready #still{opacity:0}
 .ready #moon{opacity:1}
-section{grid-column:2;text-align:center;width:min(37vw,620px);justify-self:start;position:relative}
-h1{font:300 4vw/1 News,serif;letter-spacing:.09em;color:#ffeec1}
-.mark{display:block;width:100%;overflow:visible;filter:drop-shadow(0 0 .65px #ffe29cab) drop-shadow(0 0 3px #ffca6966) drop-shadow(0 0 14px #ffae4659)}
-.line{font:310 clamp(21px,1.8vw,30px)/1.25 News,serif;letter-spacing:.015em;margin-top:clamp(14px,2.5svh,28px)}
+section{grid-column:2;width:min(37vw,590px);justify-self:start;position:relative}
+#type{position:relative;pointer-events:none}
+h1{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7%;font:300 min(3.7vw,60px)/1 News,serif;letter-spacing:.09em;color:#fff6dd}
+#name{position:relative;display:block}
+#name::before{content:"";position:absolute;inset:-93% -19%;opacity:.92;background:radial-gradient(ellipse at 46% 50%,#fcb35e21,transparent 67%);transform:translate(var(--sx,0px),var(--sy,0px))}
+.mark{position:relative;display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 .65px #ffe29cab) drop-shadow(0 0 3px #ffca6966) drop-shadow(0 0 14px #ffae4659)}
+.glints{transform:translate(var(--gx,0px),var(--gy,0px));opacity:.74}
+#work{writing-mode:vertical-rl;letter-spacing:.14em;font:480 clamp(13px,1.05vw,22px)/1.2 DM,sans-serif;text-transform:uppercase;color:#fff1cd;text-shadow:0 0 9px #ffca6059,0 0 18px #ffb45230}
+#work span{font:400 .96em/1 Geist,monospace;margin-bottom:.7em;color:#eecda0}
+.line{font:360 clamp(15px,1.12vw,21px)/1.4 Geist,monospace;letter-spacing:-.033em;color:#e2dccc;margin-top:clamp(22px,4.6svh,60px)}
 .opening{margin-top:clamp(38px,7.4svh,98px)}
 h2,h3{font:500 11px/1.35 DM,sans-serif;letter-spacing:.21em;text-transform:uppercase;color:#d4ba8f}
 .date{margin:10px 0 0;font-size:clamp(15px,1.15vw,18px)}
 .date span{margin:0 .25em;color:var(--light)}
-#clock{width:min(96%,392px);margin:clamp(18px,3.3svh,40px) auto 0;display:grid;grid-template-columns:1fr 6px 1fr 6px 1fr 6px 1fr;font-size:11px;letter-spacing:.08em;color:var(--soft)}
+#clock{width:min(89%,422px);margin:clamp(18px,3.3svh,40px) 0 0;text-align:center;display:grid;grid-template-columns:1fr 6px 1fr 6px 1fr 6px 1fr;font-size:11px;letter-spacing:.08em;color:var(--soft)}
 #clock b,#clock i{display:block;font:265 clamp(36px,3.5vw,64px)/1 News,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--ivory);letter-spacing:.005em}
 #clock i{font-weight:200;color:#ac9476;font-size:clamp(22px,2.15vw,40px);padding-top:.2em}
 #access{font-size:14px;line-height:1.5;margin-top:clamp(14px,2.8svh,30px);color:#cdc5b8;text-wrap:balance}
-#notify{width:min(100%,372px);margin:clamp(28px,5.5svh,74px) auto 0}
+#notify{width:min(89%,422px);margin:clamp(28px,5.5svh,74px) 0 0}
 #reminder{display:flex;align-items:center;border-bottom:1px solid #92836a;transition:border-color .3s}
 #reminder:focus-within{border-color:var(--light)}
 #email{flex:1;min-width:0;min-height:48px;border-radius:0;outline:none}
@@ -57,6 +64,7 @@ dialog button{position:absolute;right:10px;top:9px;width:44px}
 .storyBody{overflow-y:auto;overscroll-behavior:contain;padding:6px var(--inset) 30px;scrollbar-width:thin;scrollbar-color:#887659 transparent;outline-offset:-3px}
 .storyBody p{margin-top:13px;text-wrap:pretty}
 .storyBody>p:first-child{margin:0}
+#brushwork{display:block;margin:20px 0;width:100%;height:clamp(208px,42svh,362px);background:#09090e;object-fit:contain}
 .storyBody h3{margin-top:25px}
 .verse{display:block;font:320 clamp(23px,4.4vw,28px)/1.18 News,serif;margin:0 0 16px;color:var(--ivory);text-wrap:balance}
 .return{font:330 19px/1.35 News,serif;color:var(--ivory)}
@@ -72,9 +80,11 @@ nav a{display:flex;justify-content:flex-start;min-height:44px}
  #sky{mask-image:linear-gradient(#000b 28%,#0004 56%,#0003)}
  #moon{height:100%;width:100%}
  #still{width:min(40vw,18svh)}
- section{width:min(84vw,480px)}
- h1{font-size:10vw}
- .line{font-size:21px;margin-top:13px}
+ section{width:min(84vw,480px);text-align:center}
+ h1{font-size:min(8vw,44px);gap:6%}
+ #work{font-size:clamp(10px,2.9vw,13px)}
+ .line{font-size:15px;margin-top:14px}
+ #clock,#notify{width:100%;margin-inline:auto}
  .opening{margin-top:clamp(23px,3.6svh,38px)}
  .date{margin-top:7px;font-size:15px}
  #clock{margin-top:19px;font-size:10px}
@@ -91,7 +101,8 @@ nav a{display:flex;justify-content:flex-start;min-height:44px}
  #access{margin-top:14px}
  #clock b{font-size:38px}
  #clock i{font-size:24px}
- .mark{max-height:78px}
+ #type{max-width:500px}
+ .line{margin-top:19px}
 }
 @media (max-width:365px){
  header{font-size:12px}

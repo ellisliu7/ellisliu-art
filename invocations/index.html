@@ -9,7 +9,7 @@
   <meta name="description" content="Original gold paintings by Ellis Liu, each with a digital counterpart that moves with the sky. Public opening on 11 January 2027 at 11:11 am in Bangkok.">
   <link rel="icon" href="./shared/seal-192.png">
   <link rel="apple-touch-icon" href="./shared/seal-180.png">
-  <link rel="stylesheet" href="./opening.css?v=about2">
+  <link rel="stylesheet" href="./opening.css?v=light1">
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -26,8 +26,10 @@
       <canvas id="moon" aria-hidden="true"></canvas>
     </figure>
     <section aria-labelledby="name">
-      <h1 id="name">INVOCATIONS</h1>
-      <p class="line">Written once. Never still.</p>
+      <div id="type">
+        <h1><span id="name">INVOCATIONS</span><span id="work"><span>I</span> Origin</span></h1>
+        <p class="line">Written once. Never still.</p>
+      </div>
       <div class="opening">
         <h2 id="phase">Public opening</h2>
         <p class="date"><time id="date" datetime="2027-01-11T11:11:00+07:00">11 January 2027 <span>·</span> 11:11 am Bangkok</time></p>
@@ -54,6 +56,7 @@
     <h2 id="storyTitle">About the collection</h2>
     <div class="storyBody" tabindex="0" role="region" aria-labelledby="storyTitle">
       <p><span class="verse">What if a painting could continue to live?</span> INVOCATIONS is a collection of original gold paintings, each accompanied by a living digital artwork that responds to the heavens.</p>
+      <video id="brushwork" controls playsinline muted preload="none" poster="./shared/assets/brushwork.jpg" src="./shared/assets/glyph-01.mp4" aria-label="Silent film of Ellis Liu painting the gold strokes of the first invocation on black"></video>
       <p>Drawing from the Twenty Eight Lunar Mansions of traditional Chinese astronomy, each digital brushstroke is linked to a star. The Moon’s changing position determines how the strokes move through space.</p>
       <p class="return">Return tomorrow and the painting may have changed.</p>
       <h3>Collecting</h3>
@@ -65,7 +68,7 @@
     </div>
   </dialog>
   <script defer src="./shared/wordmark.js"></script>
-  <script defer src="./opening.js"></script>
+  <script defer src="./opening.js?v=light1"></script>
   <script defer src="./shared/stars.js"></script>
   <script defer src="./shared/lib/astronomy.browser.min.js"></script>
   <script defer src="./shared/sky-data.js"></script>
