@@ -235,7 +235,11 @@ const resident=(()=>{
   const bird=perch.firstChild
   const portal=document.createElement('span')
   portal.className='limPortal'
-  perch.prepend(portal)
+  const walker=document.createElement('span')
+  walker.className='limWalker'
+  walker.setAttribute('aria-hidden','true')
+  walker.append(portal,bird)
+  perch.prepend(walker)
   const heading=shelf.querySelector('.shelf-title')
   const note=document.createElement('dialog')
   note.id='limLetter'
@@ -252,13 +256,80 @@ const resident=(()=>{
   }
   const visited=new Set()
   let taps=0,lastTap=0,timers=[],letter=false,lastX=0,lastTime=0,direction=0,turns=0
+  // Leave deliveries on the shelf. The bird itself never steals a click.
+  let mouse=null,frame=0,x=0,y=0,previous=0,facing=1,nap=0,acting=false
+  function dock(){
+    cancelAnimationFrame(frame)
+    frame=0
+    perch.classList.remove('following')
+    walker.style.transform=''
+    if(!acting)pose(0)
+  }
+  function trail(time){
+    frame=0
+    if(!mouse||!shelf.open||motion.matches||note.open||gallery.open||playing&&!playing.paused)return dock()
+    const side=mouse.x<85?1:-1
+    const tx=clamp(mouse.x+side*46-32,0,innerWidth-64)
+    const ty=clamp(mouse.y+(mouse.y>innerHeight-80?-74:10),0,innerHeight-64)
+    if(!perch.classList.contains('following')){
+      perch.classList.add('following')
+      x=tx;y=ty
+    }
+    const dt=clamp(time-previous,1,50)
+    previous=time
+    const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy)
+    const moving=d>1.5,step=Math.floor(time/125)%4
+    if(moving){
+      const fraction=Math.min(1-Math.exp(-dt/95),dt*1.55/d)
+      x+=dx*fraction;y+=dy*fraction
+      if(Math.abs(dx)>8)facing=dx>0?-1:1
+      frame=requestAnimationFrame(trail)
+    }else{
+      x=tx;y=ty;facing=side
+    }
+    if(!acting)pose(moving?[1,0,2,0][step]:0)
+    const lift=moving&&step%2===0?2:0
+    walker.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-lift)+'px,0) scaleX('+facing+')'
+  }
+  function follow(){
+    if(mouse&&shelf.open&&!frame&&!motion.matches){
+      previous=performance.now()
+      frame=requestAnimationFrame(trail)
+    }
+  }
+  function forget(){mouse=null;dock()}
+  document.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse'){if(mouse)forget();return}
+    mouse={x:e.clientX,y:e.clientY}
+    if(!shelf.open||note.open||gallery.open||motion.matches)return
+    follow()
+    if(!acting&&!playing)snooze()
+  },{passive:true})
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')forget()},{passive:true})
+  document.documentElement.addEventListener('pointerleave',forget)
+  window.addEventListener('blur',forget)
+  gallery.addEventListener('close',follow)
+  note.addEventListener('close',follow)
+  shelf.addEventListener('keydown',e=>{
+    if(e.key.toLowerCase()==='l'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!note.open){
+      e.preventDefault()
+      perch.click()
+    }
+  })
+  function snooze(){
+    clearTimeout(nap)
+    nap=setTimeout(()=>pose(4),section==='Films'?6500:13500)
+  }
   function position(){
     if(!shelf.open)return
+    follow()
     if(heading.offsetHeight>=42){if(perch.parentNode!==heading)heading.insertBefore(perch,el('position'))}
     else if(perch.parentNode!==el('browse'))el('nextItem').after(perch)
   }
   window.addEventListener('resize',position)
   function stop(){
+    clearTimeout(nap)
+    acting=false
     timers.forEach(clearTimeout)
     timers=[]
     perch.getAnimations({subtree:true}).forEach(a=>a.cancel())
@@ -271,9 +342,9 @@ const resident=(()=>{
     stop()
     pose(n)
     if(motion.matches){pose(0);return}
+    acting=true
     bird.animate({transform:frames},{duration:ms,easing:'ease-in-out'})
-    later(ms,()=>pose(0))
-    later(section==='Films'?6500:13500,()=>pose(4))
+    later(ms,()=>{acting=false;pose(0);snooze()})
   }
   function react(){
     if(!shelf.open)return
@@ -331,9 +402,10 @@ const resident=(()=>{
     }
   },{passive:true})
   // Keep the audience quiet during playback.
-  display.addEventListener('play',()=>{stop();pose(0)},true)
+  display.addEventListener('play',()=>{dock();stop();pose(0)},true)
+  display.addEventListener('pause',follow,true)
   display.addEventListener('ended',react,true)
-  motion.addEventListener('change',()=>{stop();pose(0)})
+  motion.addEventListener('change',()=>{stop();dock();follow()})
   return {
     visit(item){
       position()
@@ -342,6 +414,6 @@ const resident=(()=>{
       taps=turns=0
       react()
     },
-    leave(){stop();turns=0;pose(0)}
+    leave(){dock();stop();turns=0;pose(0)}
   }
 })()
