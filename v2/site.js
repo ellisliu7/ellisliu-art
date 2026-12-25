@@ -46,6 +46,7 @@ function closeAll(){el('windows').replaceChildren();el('gallery').close();el('co
 function show(t){
  if(changing)return
  if(Object.hasOwn(sections,t)){openCollection(t);return}
+ if(t==='Room 007')archiveFX.cue('veil',.18,.86)
  if(t==='Ink memory')pages[t]=inkMemory()
  let win=panes().find(p=>p.dataset.name===t)
  if(innerWidth<700||t==='Room 007'||t==='Ink memory'){closeAll();win=null}
@@ -121,11 +122,11 @@ function openSound(open){
  if(open)soundPanel.querySelector('[data-track="'+selectedSound+'"]').focus({preventScroll:true})
 }
 function muteSound(){
- audioRequest++;wind.pause();sound=false;syncSoundUI()
+ archiveFX.stop();audioRequest++;wind.pause();sound=false;syncSoundUI()
 }
 async function playSound(track){
  if(!Object.hasOwn(soundTracks,track))return
- const request=++audioRequest
+ archiveFX.stop();archiveFX.enable();const request=++audioRequest
  if(selectedSound!==track){wind.pause();selectedSound=track;wind.src=soundTracks[track].src}
  sound=false;syncSoundUI('Loading sound')
  try{
@@ -146,7 +147,7 @@ soundPanel.querySelectorAll('.sound-choice').forEach(b=>b.onclick=()=>playSound(
 document.addEventListener('pointerdown',e=>{if(!soundPanel.hidden&&!e.target.closest('.audio-controls'))openSound(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!soundPanel.hidden){openSound(false);soundOptions.focus()}})
 function syncBackgroundSound(){
- if(!sound||document.hidden||filmSound){wind.pause();return}
+ if(!sound||document.hidden||filmSound){archiveFX.stop();wind.pause();return}
  if(wind.paused)wind.play().catch(()=>{})
 }
 function setFilmSound(active){filmSound=active;syncBackgroundSound()}

@@ -49,7 +49,7 @@ function aperture(x,y,r){
 }
 function enter(skip=false){
  if(changing||inside)return
- changing=true;following=false;aim=0;closeAll()
+ archiveFX.cue('veil',.16);changing=true;following=false;aim=0;closeAll()
  const x0=portalR>8?portalX:eye.x,y0=portalR>8?portalY:eye.y,r0=portalR
  const start=performance.now()
  sparks(x0,y0)
@@ -101,6 +101,7 @@ el('feed').onclick=e=>{
 }
 function eat(){
  const p=pearl;pearl=pending.shift()||null;sparks(p.x,p.y)
+ if(points.length<6)archiveFX.cue('pearl',.22,.91+points.length*.035)
  points.push([p.x/w,p.y/h]);drift=null
  if(points.length===7){saveTrace(points);points=[];show('Room 007')}
  updateCount()

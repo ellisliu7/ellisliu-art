@@ -22,11 +22,13 @@ const sections = {
     {title:'Kastleveo',meta:'Step into Pronoia. What if the universe is conspiring in your favour?',img:media('pronoia.jpg'),url:'https://kastleveo.ellisliu.art/',action:'Enter Kastleveo'}
   ],
   Games:[
-    {title:'UBIK Arcade',meta:'Game collection',img:media('moon-run.jpg'),url:'https://moon.ellisliu.art/arcade/',action:'Open arcade'},
-    {title:'Moon Run',meta:'UBIK Moon · Arcade game',img:media('moon-run.jpg'),url:'https://moon.ellisliu.art/moonrun/',action:'Play Moon Run'},
+    {title:'UBIK Arcade',meta:'Game collection',img:media('arcade.jpg'),url:'https://moon.ellisliu.art/arcade/',action:'Open arcade'},
+    {title:'Moon Run',meta:'UBIK Moon · Arcade game',img:media('moonrun-game.jpg'),url:'https://moon.ellisliu.art/moonrun/',action:'Play Moon Run'},
     movie('UBIK Hotel','Pixel art · Prototype walkthrough · 0:24','hotel',{thumb:media('hotel-poster.png'),poster:media('hotel-poster.png')})
   ],
   Films:[
+    {title:'ubik:native',meta:'Short film · 0:19',img:media('native.jpg'),action:'Watch on X',url:'https://x.com/ellisliu9/status/2133829210267631638'},
+    {title:'A Tour of UBIK',meta:'Four clips · Ubikistan, UBIK Moon, Ancient Temenos & UBIK Arcade',img:media('tour.jpg'),action:'Watch on X',url:'https://x.com/ellisliu9/status/2126209524025729427'},
     movie('Ancient Temenos × UBIK','Short film · 2:20','temenos',{cross:['Enter the world','Worlds',2]}),
     movie('Journeys','Teaser · 0:19','journeys'),
     movie('Venus','In the studio · 0:19','venus',{cross:['See drawing','Artworks',0]}),
@@ -178,6 +180,7 @@ function openCollection(name,index=0){
   const focusHere=!!actions.contains(document.activeElement)
   section=name
   if(!shelf.open){
+    archiveFX.cue('pearl',.13,.78)
     aim=portalR=0;aperture(0,0,0)
     shelf.showModal()
   }
