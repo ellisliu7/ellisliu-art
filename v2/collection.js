@@ -17,16 +17,17 @@ const sections = {
   Artworks:works,
   Worlds:[
     movie('Ubikistan','Meet the strange, tender inhabitants of Ubikistan. Walkthrough · 0:29','ubikistan',{url:'https://ubikistan.ellisliu.art/',action:'Enter Ubikistan'}),
-    {title:'UBIK Moon',meta:'Land on the Moon and hunt for hidden arcade games.',img:media('moon-run.jpg'),url:'https://moon.ellisliu.art/',action:'Enter UBIK Moon'},
+    movie('UBIK Moon','World preview · 0:22','ubik-moon-preview',{url:'https://moon.ellisliu.art/',action:'Enter UBIK Moon'}),
     {title:'UBIK × AIXBT: Journeys to Ancient Temenos',meta:'Follow UBIK and AIXBT across the threshold of an ancient sanctuary.',img:media('temple-portal.jpg'),url:'https://journeys.ancienttemenos.art/',action:'Enter the journey',process:'temenos'},
     {title:'Kastleveo',meta:'Step into Pronoia. What if the universe is conspiring in your favour?',img:media('pronoia.jpg'),url:'https://kastleveo.ellisliu.art/',action:'Enter Kastleveo'}
   ],
   Games:[
     {title:'UBIK Arcade',meta:'Game collection',img:media('arcade.jpg'),url:'https://moon.ellisliu.art/arcade/',action:'Open arcade'},
-    {title:'Moon Run',meta:'UBIK Moon · Arcade game',img:media('moonrun-game.jpg'),url:'https://moon.ellisliu.art/moonrun/',action:'Play Moon Run'},
+    movie('Moon Run','Gameplay teaser · 0:19','moon-run-teaser',{url:'https://moon.ellisliu.art/moonrun/',action:'Play Moon Run'}),
     movie('UBIK Hotel','Pixel art · Prototype walkthrough · 0:24','hotel',{thumb:media('hotel-poster.png'),poster:media('hotel-poster.png')})
   ],
   Films:[
+    movie('UBIK After Hours 001','Short film · 0:30','ep001-paradox-you-came-back'),
     movie('ubik:native','Short film · 0:19','native',{
       post:'https://x.com/ellisliu9/status/2133829210267631638',
       clips:[media('ubik-native.mp4')]
@@ -148,7 +149,7 @@ function preview(item){
   holder.append(visual(item))
   display.append(holder)
   if(item.id){
-    holder.setAttribute('aria-label','Play '+item.title)
+    holder.setAttribute('aria-label','Play '+item.title+(section==='Films'?'':' preview'))
     const play=document.createElement('span')
     play.className='play'
     holder.append(play)
