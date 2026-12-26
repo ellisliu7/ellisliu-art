@@ -9,9 +9,11 @@
   <meta name="description" content="Original gold paintings by Ellis Liu, each with a digital counterpart that moves with the sky. Public opening on 11 January 2027 at 11:11 am in Bangkok.">
   <link rel="icon" href="./shared/seal-192.png">
   <link rel="apple-touch-icon" href="./shared/seal-180.png">
-  <link rel="stylesheet" href="./opening.css?v=light1">
+  <link rel="stylesheet" href="./opening.css?v=charcoal1">
 </head>
 <body>
+  <canvas id="charcoal" aria-hidden="true"></canvas>
+  <div id="depth" aria-hidden="true"><img alt="" src="./shared/assets/veil-1.png"><img alt="" src="./shared/assets/veil-2.png"><img alt="" src="./shared/assets/veil-3.png"></div>
   <canvas id="sky" aria-hidden="true"></canvas>
   <header>
     <a id="home" href="/" aria-label="Ellis Liu, return to The Forbidden Archive">
@@ -74,5 +76,6 @@
   <script defer src="./shared/sky-data.js"></script>
   <script defer src="./shared/sky.js"></script>
   <script type="module" src="./moon.mjs"></script>
+  <script type="module" src="./charcoal.mjs"></script>
 </body>
 </html>
