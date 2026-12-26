@@ -27,6 +27,7 @@ const sections = {
     movie('UBIK Hotel','Pixel art · Prototype walkthrough · 0:24','hotel',{thumb:media('hotel-poster.png'),poster:media('hotel-poster.png')})
   ],
   Films:[
+    {title:'Kopi Kakis',meta:'Four little clay stories from 1990s Singapore. Pick a tape at the mama shop.',img:'https://kopi.ellisliu.art/art/kakis.webp',url:'https://kopi.ellisliu.art/?place=mama',action:'Watch the series',backupOrigin:'https://kopi-kakis.netlify.app'},
     movie('UBIK After Hours 001','Short film · 0:30','ep001-paradox-you-came-back'),
     movie('ubik:native','Short film · 0:19','native',{
       post:'https://x.com/ellisliu9/status/2133829210267631638',
@@ -79,6 +80,12 @@ function visual(item){
   const img=new Image()
   img.alt=''
   img.decoding='async'
+  if(item.backupOrigin)img.addEventListener('error',()=>{
+    const origin=new URL(item.img).origin
+    img.src=item.img.replace(origin,item.backupOrigin)
+    const link=actions.querySelector('a')
+    if(link?.href===item.url)link.href=item.url.replace(origin,item.backupOrigin)
+  },{once:true})
   img.src=item.img
   img.className=item.shape||''
   return img
