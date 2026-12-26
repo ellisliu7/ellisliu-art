@@ -1,0 +1,19 @@
+/* Keep the gold surface within the original image's visible bounds. */
+.living-gold-host{position:relative}
+.living-gold-canvas{position:absolute!important;display:block;pointer-events:none;z-index:1;max-width:none!important;max-height:none!important;margin:0!important;transform:none!important}
+.living-gold-canvas[hidden],.living-gold-controls[hidden]{display:none!important}
+.living-gold-active{touch-action:none}
+.living-gold-controls{display:flex;flex-direction:column;align-items:center;gap:.3rem;margin:.4rem 0 .25rem;font:inherit}
+.living-gold-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3rem}
+.living-gold-options button{font:inherit;font-size:.72rem;line-height:1.15;min-height:32px;padding:.4rem .65rem;border:1px solid currentColor;border-radius:2px;background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.living-gold-options button[aria-pressed="true"]{color:#b8985a;border-color:#b8985a;background:rgba(184,152,90,.12)}
+.living-gold-options button:disabled,.living-gold-intensity:has(input:disabled){opacity:.45}
+.living-gold-intensity{display:flex;align-items:center;gap:.35rem;font-size:.72rem;white-space:nowrap}
+.living-gold-intensity input{width:64px;accent-color:#b8985a;margin:0}
+.living-gold-controls small{font-size:.66rem;opacity:.75;text-align:center}
+#gallery .living-gold-controls{margin:.25rem 0 0}
+#gallery .living-gold-options button{min-height:30px}
+.detail-body .living-gold-controls{align-items:flex-start;margin:.8rem 0}
+.detail-body .living-gold-options{justify-content:flex-start}
+@media(max-width:600px){.living-gold-options button{min-height:36px;font-size:.68rem;padding:.38rem .5rem}.living-gold-intensity input{width:50px}}
+#display .exhibit.living-gold-active:hover>img{filter:none}

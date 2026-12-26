@@ -141,7 +141,10 @@ function swapStyle(item,button){
   video.currentTime=time
   if(resume)video.play().catch(()=>{})
 }
+let previewGold=null
+function releasePreviewGold(){previewGold?.destroy();previewGold=null}
 function preview(item){
+  releasePreviewGold()
   display.replaceChildren()
   const selectable=section==='Artworks'||item.id||item.run||item.url
   const holder=document.createElement(selectable?'button':'div')
@@ -158,6 +161,7 @@ function preview(item){
     holder.setAttribute('aria-label','View '+item.title+' in full')
     holder.onclick=()=>openGallery(picked)
     holder.classList.add('enlarge')
+    if(window.LivingGold?.eligible(item.process))previewGold=LivingGold.attach({image:holder.querySelector('img'),parent:holder,kind:item.process})
   }else{
     holder.setAttribute('aria-label',item.action)
     holder.onclick=()=>actions.firstElementChild.click()
@@ -168,6 +172,7 @@ function selectItem(index){
   picked=(index+list.length)%list.length
   const item=list[picked]
   releasePlayer()
+  releasePreviewGold()
   variant=item.id
   el('selectedTitle').textContent=item.title
   el('selectedMeta').textContent=item.meta
@@ -176,7 +181,7 @@ function selectItem(index){
   const active=choices.children[picked]
   if(shelf.open)active.scrollIntoView({block:'nearest'})
   actions.replaceChildren()
-  if(section==='Artworks')control(actions,'View larger',()=>openGallery(picked))
+  if(section==='Artworks')control(actions,window.LivingGold?.eligible(item.process)?'Explore living gold':'View larger',()=>openGallery(picked))
   if(item.clips?.length>1)item.clips.forEach((_,i)=>{
     const jump=control(actions,ordinal(i+1),()=>startMovie(item,i))
     jump.setAttribute('aria-label','Play clip '+(i+1))
@@ -250,6 +255,7 @@ shelf.addEventListener('keydown',e=>{
 shelf.onclose=()=>{
   if(shelf.open)return
   resident.leave()
+  releasePreviewGold()
   releasePlayer()
   display.replaceChildren()
   choices.replaceChildren()
@@ -447,3 +453,4 @@ const resident=(()=>{
     leave(){dock();stop();turns=0;pose(0)}
   }
 })()
+

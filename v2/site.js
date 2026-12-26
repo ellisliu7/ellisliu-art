@@ -219,7 +219,10 @@ function setFilmSound(active){filmSound=active;syncBackgroundSound()}
 document.addEventListener('visibilitychange',syncBackgroundSound)
 let current=0,zoom=false
 const gallery=el('gallery'),pic=el('work')
+let galleryGold=null
+function releaseGalleryGold(){galleryGold?.destroy();galleryGold=null}
 function view(step){
+ releaseGalleryGold()
  current=(current+step+works.length)%works.length;setZoom(false)
  const {title,meta,img,shape}=works[current]
  el('loadStatus').textContent='Loading artwork…';pic.style.opacity=0
@@ -228,6 +231,7 @@ function view(step){
  pic.onload=()=>{pic.style.opacity=1;el('loadStatus').textContent='';el('zoom').disabled=false}
  pic.onerror=()=>{el('loadStatus').textContent='This image is unavailable here. Open Catalogue to view the original.';el('zoom').disabled=true}
  pic.className=shape||'';pic.src=img
+ if(window.LivingGold?.eligible(works[current].process))galleryGold=LivingGold.attach({image:pic,parent:el('photo'),kind:works[current].process,controlsHost:el('caption')})
 }
 function openGallery(index){current=index;gallery.showModal();view(0)}
 function origin(e){
@@ -237,12 +241,13 @@ function origin(e){
 }
 function setZoom(active){
  zoom=active;pic.style.transform='scale('+(zoom?2.35:1)+')'
+ galleryGold?.setSuspended(active)
  el('zoom').textContent=zoom?'Zoom −':'Zoom +';el('photo').style.cursor=zoom?'zoom-out':'zoom-in'
  el('photo').setAttribute('aria-label',zoom?'View full artwork':'Zoom into the artwork')
 }
 el('photo').onclick=e=>{if(e.detail)origin(e);setZoom(!zoom)}
 el('photo').onpointermove=e=>{if(zoom)origin(e)}
-gallery.onclose=()=>{if(el('collection').open&&current!==picked)selectItem(current)}
+gallery.onclose=()=>{releaseGalleryGold();if(el('collection').open&&current!==picked)selectItem(current)}
 el('zoom').onclick=()=>{pic.style.transformOrigin='center';setZoom(!zoom)}
 el('prev').onclick=()=>view(-1);el('next').onclick=()=>view(1);el('closeGallery').onclick=()=>gallery.close()
 addEventListener('keydown',e=>{
@@ -259,3 +264,4 @@ addEventListener('keydown',e=>{
  }
 })
 addEventListener('resize',()=>panes().forEach(p=>place(p,p.offsetLeft,p.offsetTop)))
+
