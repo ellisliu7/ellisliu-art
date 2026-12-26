@@ -584,6 +584,7 @@
     footer .links a{ display:inline-block; margin:.4rem .6rem; }
   }
 </style>
+<link rel="stylesheet" href="/v2/living-gold.css?v=1">
 </head>
 
 <body>
@@ -674,6 +675,7 @@
         <div class="work-title" id="detailTitle"></div>
         <div class="work-meta" id="detailMeta"></div>
         <p class="detail-note" id="detailNote"></p>
+        <div id="detailGoldControls"></div>
         <div class="detail-foot">
           <span class="work-price" id="detailPrice"></span>
           <button class="detail-cta" id="detailEnquire">Enquire</button>
@@ -722,6 +724,7 @@
   </div>
 
 
+<script src="/v2/living-gold.js?v=1"></script>
 <script>
 /* ============================================================
    WORKS — the single source of truth, in display order.
@@ -965,6 +968,7 @@ function showOverlay(el){
   document.body.style.overflow = 'hidden';
 }
 function hideOverlay(el){
+  if(el.id==='detailOverlay')releaseDetailGold();
   el.classList.remove('visible');
   setTimeout(() => {
     el.classList.remove('show');
@@ -983,6 +987,8 @@ const detailCaption  = document.getElementById('detailCaption');
 let detailWork = null;
 let detailImages = [];
 let detailIndex = 0;
+let detailGold=null;
+function releaseDetailGold(){detailGold?.destroy();detailGold=null;}
 
 function openDetail(work){
   detailWork = work;
@@ -1008,9 +1014,14 @@ function openDetail(work){
 }
 
 function renderDetailSlide(){
+  releaseDetailGold();
   detailFigureEl.innerHTML = '';
   const imgObj = detailImages[detailIndex];
-  detailFigureEl.appendChild(makeSlide(detailWork, imgObj));
+  const slide=makeSlide(detailWork, imgObj);
+  detailFigureEl.appendChild(slide);
+  if(imgObj.type==='original'&&window.LivingGold?.eligible(detailWork.id)){
+    detailGold=LivingGold.attach({image:slide.querySelector('img'),parent:slide,kind:detailWork.id,controlsHost:document.getElementById('detailGoldControls')});
+  }
 
   const multi = detailImages.length > 1;
   detailPrevBtn.style.display = multi ? 'flex' : 'none';
@@ -1037,9 +1048,9 @@ detailNextBtn.addEventListener('click', e => { e.stopPropagation(); stepDetail(1
 
 /* swipe support */
 let touchStartX = null;
-detailFigureEl.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; }, { passive:true });
+detailFigureEl.addEventListener('touchstart', e => { touchStartX = detailGold?.isActive()?null:e.changedTouches[0].clientX; }, { passive:true });
 detailFigureEl.addEventListener('touchend', e => {
-  if(touchStartX === null) return;
+  if(detailGold?.isActive()||touchStartX === null) return;
   const dx = e.changedTouches[0].clientX - touchStartX;
   if(Math.abs(dx) > 40){ stepDetail(dx < 0 ? 1 : -1); }
   touchStartX = null;
@@ -1151,3 +1162,4 @@ document.addEventListener('keydown', e => {
 </script>
 </body>
 </html>
+
