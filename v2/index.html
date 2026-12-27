@@ -12,9 +12,9 @@ window.addEventListener('hashchange',openLegacySection)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ellis Liu</title>
-<link rel="icon" href="/favicon.ico?v=liu1" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/svg+xml" href="/liu-seal.svg?v=1" sizes="any">
-<link rel="apple-touch-icon" href="/liu-seal.png?v=1">
+<link rel="icon" id="tabSeal" type="image/png" href="/seal-cinnabar.png" sizes="64x64">
+<script defer src="/seal-cycle.js?v=2"></script>
+<link rel="apple-touch-icon" href="/liu-seal.png?v=red2">
 <meta name="theme-color" content="#080807">
 <link rel="preload" href="/paper.png" as="image">
 <link rel="preload" href="/title.ttf" as="font" type="font/ttf" crossorigin>
@@ -37,6 +37,7 @@ window.addEventListener('hashchange',openLegacySection)
 @keyframes slip{0%,58%,88%,100%{transform:none}52%{transform:translateX(var(--shift))}55%{transform:translateX(calc(-.38 * var(--shift)))}84%{transform:translateX(calc(-.65 * var(--shift)))}}
 @keyframes sealFade{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#threshold :is(.ink,.stroke,.strip){animation:none}}
+#soundPanel{max-height:70dvh;overflow-y:auto}
 </style>
 <script>
 (()=>{
@@ -54,9 +55,9 @@ window.addEventListener('hashchange',openLegacySection)
    veil.setAttribute('role','button')
    veil.setAttribute('aria-label','Skip opening')
    veil.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><g stroke="none">
-<path fill="#a33735" d="M4 3.1 40 3.7 40.5 40.7 3.9 40Z"/>
-<path fill="#c4b498" fill-rule="evenodd" d="M1.5 1.2 Q1 0 3 0.4 L41.9 1.3 Q43.7 1.5 43.4 4 L43.2 42.6 Q43.1 44 41 43.5 L2 43 Q.6 42.8 1 40.8Z M4.2 3.8 L4 39.7 40 40.4 40 4.6Z"/>
-<g fill="#f3dfb8">
+<path fill="#f04832" d="M4 3.1 40 3.7 40.5 40.7 3.9 40Z"/>
+<path fill="#0b0908" fill-rule="evenodd" d="M1.5 1.2 Q1 0 3 0.4 L41.9 1.3 Q43.7 1.5 43.4 4 L43.2 42.6 Q43.1 44 41 43.5 L2 43 Q.6 42.8 1 40.8Z M4.2 3.8 L4 39.7 40 40.4 40 4.6Z"/>
+<g fill="#0b0908" stroke="#0b0908" stroke-width=".8" stroke-linejoin="round">
 <path d="M7.8 8.7 Q7.8 7.5 9 7.5 L14.2 7.6 Q15.4 7.7 15.1 9 L9.8 9 9.6 13.1 Q8.2 13.7 8 12.4Z"/>
 <path d="M18 6.4 Q20.5 5.7 23 6.7 Q24.2 7.5 23.4 8.6 L18.1 8.6 Q16.7 7.8 18 6.4Z"/>
 <path d="M12 12.1 Q18 11.3 26 12.3 L26 8.9 Q25.1 7.2 27.2 7.4 Q29 7.5 28.9 9.3 L28.8 13.1 Q28.5 14.5 27.1 15 L14.1 29.7 12.8 32.9 10.6 31.1 24 14.5 12 14.2 Q10.9 13.1 12 12.1Z"/>
@@ -118,6 +119,7 @@ window.addEventListener('hashchange',openLegacySection)
 <button id="soundOptions" aria-label="Choose soundscape" aria-expanded="false" aria-controls="soundPanel" title="Choose soundscape">···</button>
 <div id="soundPanel" role="group" aria-label="Choose a soundscape" hidden>
 <div class="sound-panel-head"><strong>Soundscape</strong><button id="closeSound" aria-label="Close sound options">×</button></div>
+<button class="sound-choice" data-track="anamnesis"><span>ANAMNESIS</span><small>Bronze bell · breath · slow pulse</small></button>
 <button class="sound-choice" data-track="signal"><span>Oracle Signal</span><small>Electronic · hypnotic · otherworldly</small></button>
 <button class="sound-choice" data-track="silk"><span>Silk &amp; Smoke</span><small>Ancient strings · intimate · haunting</small></button>
 <button class="sound-choice" data-track="original"><span>Original archive</span><small>The original atmosphere</small></button>
@@ -180,6 +182,6 @@ window.addEventListener('hashchange',openLegacySection)
 <nav><button id="prev">Prev</button><span id="number"></span><button id="next">Next</button><button id="zoom">Zoom +</button><a target="_blank" rel="noopener" href="/catalogue.html#collection">Catalogue</a></nav>
 </dialog>
 <audio id="wind" loop preload="none" src="/v2/oracle-signal.mp3"></audio>
-<script src="/v2/flight.js?v=lim-walk-1"></script><script src="/v2/living-gold.js?v=1"></script><script src="/v2/site.js?v=postcard-1-living-gold-1"></script><script src="/v2/collection.js?v=moon-previews-1-living-gold-1"></script>
+<script src="/v2/flight.js?v=lim-walk-1"></script><script src="/v2/living-gold.js?v=1"></script><script src="/v2/site.js?v=anamnesis1"></script><script src="/v2/collection.js?v=moon-previews-1-living-gold-1"></script>
 <script src="/v2/reactions.js?v=lim-walk-1"></script></body></html>
 
