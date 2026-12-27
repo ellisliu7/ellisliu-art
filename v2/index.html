@@ -18,7 +18,7 @@ window.addEventListener('hashchange',openLegacySection)
 <meta name="theme-color" content="#080807">
 <link rel="preload" href="/paper.png" as="image">
 <link rel="preload" href="/title.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/v2/screen.css?v=postcard-1">
+<link rel="stylesheet" href="/v2/screen.css?v=only-anamnesis-1">
 <link rel="stylesheet" href="/v2/collection.css?v=inline-films-1">
 <link rel="stylesheet" href="/v2/living-gold.css?v=1">
 </head>
@@ -37,7 +37,6 @@ window.addEventListener('hashchange',openLegacySection)
 @keyframes slip{0%,58%,88%,100%{transform:none}52%{transform:translateX(var(--shift))}55%{transform:translateX(calc(-.38 * var(--shift)))}84%{transform:translateX(calc(-.65 * var(--shift)))}}
 @keyframes sealFade{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#threshold :is(.ink,.stroke,.strip){animation:none}}
-#soundPanel{max-height:70dvh;overflow-y:auto}
 </style>
 <script>
 (()=>{
@@ -115,16 +114,7 @@ window.addEventListener('hashchange',openLegacySection)
 <header>
 <button id="home"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="currentColor" d="M15 0h4l-1 13 9-10 3 3-10 9 14-1v5l-14-1 11 9-4 4-9-11 1 14h-4l1-14-9 11-4-4 11-9-14 1v-5l14 1L4 6l3-3 9 10Z"/></svg><span>Forbidden Archive</span></button>
 <div class="audio-controls">
-<button id="sound" aria-pressed="false" aria-label="Toggle soundscape"><span id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="soundLabel">Sound off</span></button>
-<button id="soundOptions" aria-label="Choose soundscape" aria-expanded="false" aria-controls="soundPanel" title="Choose soundscape">···</button>
-<div id="soundPanel" role="group" aria-label="Choose a soundscape" hidden>
-<div class="sound-panel-head"><strong>Soundscape</strong><button id="closeSound" aria-label="Close sound options">×</button></div>
-<button class="sound-choice" data-track="anamnesis"><span>ANAMNESIS</span><small>Bronze bell · breath · slow pulse</small></button>
-<button class="sound-choice" data-track="signal"><span>Oracle Signal</span><small>Electronic · hypnotic · otherworldly</small></button>
-<button class="sound-choice" data-track="silk"><span>Silk &amp; Smoke</span><small>Ancient strings · intimate · haunting</small></button>
-<button class="sound-choice" data-track="original"><span>Original archive</span><small>The original atmosphere</small></button>
-<button id="muteSound" class="mute-sound">Mute sound</button>
-</div>
+<button id="sound" aria-pressed="false" aria-label="Play ANAMNESIS"><span id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="soundLabel">Sound off</span></button>
 </div>
 <button data-open="Index">Index</button>
 <button data-open="Contact">Contact</button>
@@ -181,7 +171,7 @@ window.addEventListener('hashchange',openLegacySection)
 <div id="caption"><h2 id="name"></h2><div id="info"></div></div>
 <nav><button id="prev">Prev</button><span id="number"></span><button id="next">Next</button><button id="zoom">Zoom +</button><a target="_blank" rel="noopener" href="/catalogue.html#collection">Catalogue</a></nav>
 </dialog>
-<audio id="wind" loop preload="none" src="/v2/oracle-signal.mp3"></audio>
-<script src="/v2/flight.js?v=lim-walk-1"></script><script src="/v2/living-gold.js?v=1"></script><script src="/v2/site.js?v=anamnesis1"></script><script src="/v2/collection.js?v=moon-previews-1-living-gold-1"></script>
-<script src="/v2/reactions.js?v=lim-walk-1"></script></body></html>
+<audio id="wind" loop preload="none" src="/v2/anamnesis.mp3"></audio>
+<script src="/v2/flight.js?v=lim-walk-1"></script><script src="/v2/living-gold.js?v=1"></script><script src="/v2/site.js?v=only-anamnesis-1"></script><script src="/v2/collection.js?v=moon-previews-1-living-gold-1"></script>
+<script src="/v2/reactions.js?v=only-anamnesis-1"></script></body></html>
 

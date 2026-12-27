@@ -40,7 +40,7 @@ const archiveFX=(()=>{
  }
  function allowed(){
   return pointer&&!inside&&!changing&&!motion.matches&&!document.hidden&&
-   !document.querySelector('dialog[open],#windows .win,#soundPanel:not([hidden])')
+   !document.querySelector('dialog[open],#windows .win')
  }
  function walk(time){
   frame=0
@@ -90,6 +90,6 @@ const archiveFX=(()=>{
  motion.addEventListener('change',wake)
  const observer=new MutationObserver(wake)
  observer.observe(el('windows'),{childList:true})
- for(const panel of document.querySelectorAll('dialog,#soundPanel'))observer.observe(panel,{attributes:true,attributeFilter:['open','hidden']})
+ for(const panel of document.querySelectorAll('dialog'))observer.observe(panel,{attributes:true,attributeFilter:['open','hidden']})
  stage.addEventListener('archivechange',wake)
 })()

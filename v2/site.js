@@ -163,55 +163,32 @@ document.addEventListener('click',e=>{
   case 'blink':b.previousElementSibling.textContent='The void blinked. You win.';b.remove();break
  }
 })
-const wind=el('wind'), soundPanel=el('soundPanel'), soundOptions=el('soundOptions')
-const soundTracks={
- anamnesis:{src:'/v2/anamnesis.mp3',name:'ANAMNESIS'},
- original:{src:'/v2/wind.mp3',name:'Original archive'},
- silk:{src:'/v2/silk-smoke.mp3',name:'Silk & Smoke'},
- signal:{src:'/v2/oracle-signal.mp3',name:'Oracle Signal'}
-}
-let sound=false, selectedSound='signal', audioRequest=0, filmSound=false
-try{const remembered=localStorage.getItem('archive.soundscape.v2'); if(Object.hasOwn(soundTracks,remembered))selectedSound=remembered}catch{}
-wind.src=soundTracks[selectedSound].src
+const wind=el('wind')
+let sound=false, audioRequest=0, filmSound=false
 function syncSoundUI(message){
  el('soundLabel').textContent=message||(sound?'Sound on':'Sound off')
  el('sound').setAttribute('aria-pressed',String(sound))
- el('sound').setAttribute('aria-label',(sound?'Mute ':'Play ')+soundTracks[selectedSound].name)
- soundPanel.querySelectorAll('.sound-choice').forEach(b=>{
-  b.setAttribute('aria-pressed',String(b.dataset.track===selectedSound))
-  b.classList.toggle('playing',sound&&b.dataset.track===selectedSound)
- })
- el('muteSound').disabled=!sound
-}
-function openSound(open){
- soundPanel.hidden=!open; soundOptions.setAttribute('aria-expanded',String(open))
- if(open)soundPanel.querySelector('[data-track="'+selectedSound+'"]').focus({preventScroll:true})
+ el('sound').setAttribute('aria-label',message||((sound?'Mute':'Play')+' ANAMNESIS'))
 }
 function muteSound(){
  archiveFX.stop();audioRequest++;wind.pause();sound=false;syncSoundUI()
 }
-async function playSound(track){
- if(!Object.hasOwn(soundTracks,track))return
- archiveFX.stop();archiveFX.enable();const request=++audioRequest
- if(selectedSound!==track){wind.pause();selectedSound=track;wind.src=soundTracks[track].src}
- sound=false;syncSoundUI('Loading sound')
- try{
-   wind.volume=track==='anamnesis' ? .42 : .63;await wind.play()
-   if(request!==audioRequest)return
-   sound=true;syncSoundUI()
-   try{localStorage.setItem('archive.soundscape.v2',track)}catch{}
- }catch{
-   if(request===audioRequest){sound=false;syncSoundUI('Sound unavailable')}
+async function playSound(){
+ archiveFX.enable()
+ const request=++audioRequest
+ wind.volume=.42
+ sound=true
+ syncSoundUI()
+ if(document.hidden||filmSound)return
+ try{await wind.play()}
+ catch{
+   if(request===audioRequest&&!document.hidden&&!filmSound){
+     sound=false;syncSoundUI('Sound unavailable')
+   }
  }
 }
 syncSoundUI()
-el('sound').onclick=()=>sound?muteSound():playSound(selectedSound)
-soundOptions.onclick=()=>openSound(soundPanel.hidden)
-el('closeSound').onclick=()=>{openSound(false);soundOptions.focus()}
-el('muteSound').onclick=muteSound
-soundPanel.querySelectorAll('.sound-choice').forEach(b=>b.onclick=()=>playSound(b.dataset.track))
-document.addEventListener('pointerdown',e=>{if(!soundPanel.hidden&&!e.target.closest('.audio-controls'))openSound(false)})
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!soundPanel.hidden){openSound(false);soundOptions.focus()}})
+el('sound').onclick=()=>sound?muteSound():playSound()
 function syncBackgroundSound(){
  if(!sound||document.hidden||filmSound){archiveFX.stop();wind.pause();return}
  if(wind.paused)wind.play().catch(()=>{})
