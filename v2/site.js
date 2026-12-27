@@ -165,6 +165,7 @@ document.addEventListener('click',e=>{
 })
 const wind=el('wind'), soundPanel=el('soundPanel'), soundOptions=el('soundOptions')
 const soundTracks={
+ anamnesis:{src:'/v2/anamnesis.mp3',name:'ANAMNESIS'},
  original:{src:'/v2/wind.mp3',name:'Original archive'},
  silk:{src:'/v2/silk-smoke.mp3',name:'Silk & Smoke'},
  signal:{src:'/v2/oracle-signal.mp3',name:'Oracle Signal'}
@@ -195,7 +196,7 @@ async function playSound(track){
  if(selectedSound!==track){wind.pause();selectedSound=track;wind.src=soundTracks[track].src}
  sound=false;syncSoundUI('Loading sound')
  try{
-   wind.volume=.63;await wind.play()
+   wind.volume=track==='anamnesis' ? .42 : .63;await wind.play()
    if(request!==audioRequest)return
    sound=true;syncSoundUI()
    try{localStorage.setItem('archive.soundscape.v2',track)}catch{}
