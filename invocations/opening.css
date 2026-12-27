@@ -16,7 +16,7 @@ p,h1,h2,h3,figure{margin:0}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(90deg,#000 36%,#0007 62%,#0008)}
 header{position:absolute;z-index:2;inset:max(3.6svh,env(safe-area-inset-top)) var(--edge) auto;display:flex;justify-content:space-between;align-items:center;font-size:14px}
 #home{gap:10px}
-.signature{opacity:.7;max-width:145px;object-fit:contain}
+.signature{opacity:.7;filter:sepia(.62) saturate(4.6) hue-rotate(-38deg) brightness(.88);max-width:145px;object-fit:contain}
 main{position:relative;display:grid;grid-template-columns:56% 44%;align-items:center;min-height:100vh;min-height:100svh;padding:96px 0 64px}
 figure{position:absolute;inset:0 auto 0 0;width:56%;pointer-events:none;display:grid;place-items:center}
 #moon{position:absolute;display:block;width:100%;height:min(100%,78vw);pointer-events:auto;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .55s}
