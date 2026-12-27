@@ -31,39 +31,53 @@ sky();
 new ResizeObserver(sky).observe(backdrop);
 
 async function illuminate() {
-  const context = moon.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
-  if (!context) return;
-  const [T,{createMoon}] = await Promise.all([import('./shared/lib/three.module.min.js'),import('./shared/sphere.mjs')]);
-  const renderer = new T.WebGLRenderer({canvas:moon,context,alpha:true,antialias:true});
+  const ctx=moon.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power'});
+  if(!ctx)return;
+  const image=document.querySelector('#still img'),story=document.getElementById('story');
+  const [T,{createMoon}]=await Promise.all([
+    import('./shared/lib/three.module.min.js'),import('./shared/sphere.mjs?v=orbit1'),image.decode()
+  ]);
+  const renderer=new T.WebGLRenderer({canvas:moon,context:ctx,alpha:true,antialias:false});
   renderer.setClearColor(0,0);
-  let last=0, frame=0, visible=true, lost=false;
-  function invalidate() {
-    if (!frame && visible && !lost && !document.hidden) frame=requestAnimationFrame(draw);
-  }
-  const shell = createMoon({sky:scene,small:innerWidth<800,reduced:()=>motion.matches,invalidate});
+  const shell=createMoon({sky:scene,reduced:()=>motion.matches,image});
+  let frame=0,visible=true,last=-1,lost=false,failed=false;
+  const show=ok=>moon.parentElement.classList.toggle('ready',ok);
+  renderer.debug.onShaderError=()=>{failed=true;show(false)};
   function draw(ms) {
     frame=0;
-    if (lost || !visible || document.hidden) return;
-    const dt = Math.min(.07,(ms-last)/1000);
-    if (dt>=.032 || motion.matches || last===0) {
+    if(lost||failed||document.hidden||story.open||!visible)return;
+    const dt=last<0?0:Math.min(.07,(ms-last)/1000);
+    if(last<0||dt>=.032||motion.matches){
       shell.draw(renderer,dt);
-      last=ms;
-      moon.parentElement.classList.add('ready');
+      if(failed)return;
+      show(true);last=ms;
     }
-    if (!motion.matches) invalidate();
+    if(!motion.matches)frame=requestAnimationFrame(draw);
   }
-  function resize() {
-    renderer.setPixelRatio(Math.min(1.8,devicePixelRatio || 1));
-    renderer.setSize(moon.clientWidth,moon.clientHeight,false);
-    last=0;
-    invalidate();
+  function resume(){
+    last=-1;cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);
+  }
+  function resize(){
+    const w=moon.clientWidth,h=moon.clientHeight;
+    if(!w||!h)return;
+    renderer.setPixelRatio(Math.min(2,devicePixelRatio||1,Math.sqrt(1650000/(w*h))));
+    renderer.setSize(w,h,false);
+    shell.resize(w,h);resume();
   }
   new ResizeObserver(resize).observe(moon);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;invalidate();}).observe(moon);
-  motion.addEventListener('change',invalidate);
-  document.addEventListener('visibilitychange',invalidate);
-  moon.addEventListener('webglcontextlost',()=>{lost=true;moon.parentElement.classList.remove('ready');});
-  moon.addEventListener('webglcontextrestored',()=>{lost=false;resize();});
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume()}).observe(moon);
+  motion.addEventListener('change',resume);
+  document.addEventListener('visibilitychange',resume);
+  story.addEventListener('close',resume);
+  moon.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;show(false)});
+  moon.addEventListener('webglcontextrestored',()=>{lost=false;resize()});
+  window.addEventListener('pointermove',e=>{
+    if(e.isPrimary&&!story.open&&!motion.matches)shell.look(2*e.clientX/innerWidth-1,2*e.clientY/innerHeight-1);
+  },{passive:true});
+  const center=()=>shell.look(0,0);
+  document.documentElement.addEventListener('pointerleave',center);
+  window.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')center()});
+  window.addEventListener('pointercancel',center);
   let pointer=null,previous;
   moon.onpointerdown = event => {
     if (event.button!==0 || pointer!==null) return;

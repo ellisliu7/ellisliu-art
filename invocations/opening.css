@@ -21,8 +21,19 @@ main{position:relative;display:grid;grid-template-columns:56% 44%;align-items:ce
 figure{position:absolute;inset:0 auto 0 0;width:56%;pointer-events:none;display:grid;place-items:center}
 #moon{position:absolute;display:block;width:100%;height:min(100%,78vw);pointer-events:auto;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .55s}
 #moon:active{cursor:grabbing}
-#still{width:min(39svh,34vw);aspect-ratio:1;display:grid;place-items:center;transform:rotate(-12deg);border:1px solid #a5916e;border-radius:100%;background:linear-gradient(transparent 49.6%,#b89c72 50%,transparent 50.4%),radial-gradient(at 24% 17%,#534c42,#101017 60%,#080810);box-shadow:0 0 60px #a4693e22;transition:opacity .55s}
-#still img{width:20%}
+/* The still is also the layout reference for the two planes. */
+#moon{height:100%}
+#still{position:absolute;inset:0;container-type:size;transition:opacity .55s}
+#still img,#still i{position:absolute;transform:translate(-50%,-50%)}
+#still img{left:51.78%;top:49%;width:auto;height:min(73%,60vw);filter:contrast(1.18) saturate(1.35) brightness(.94)}
+#still i{left:calc(78.4% + clamp(0px,18.72vh - 12vw,2.8vw));top:clamp(16%,calc(8% + 8.7vw),21.5%);height:min(14.8%,10.7vw);aspect-ratio:1;border-radius:50%;
+ background:linear-gradient(-14deg,transparent 49.2%,#c59e6f95 50%,transparent 50.9%),radial-gradient(ellipse at 70% 80%,#101016 32%,#1c1b1f 66%,#674e38 84%,#bca57a 94%);
+ box-shadow:inset 1px 1px 1px #ffda9752,0 0 12px #e6ae5d10}
+@media (max-width:800px),(orientation:portrait){
+ #still img{left:50%;top:49%;height:min(90%,85vw)}
+ #still i{left:81.1%;left:min(81.1%,calc(50% + 38cqh));top:21.8%;height: min(19.6%,18vw)}
+}
+
 .ready #still{opacity:0}
 .ready #moon{opacity:1}
 section{grid-column:2;width:min(37vw,590px);justify-self:start;position:relative}
@@ -79,8 +90,7 @@ nav a{display:flex;justify-content:flex-start;min-height:44px}
  figure{position:relative;width:100%;height:clamp(200px,calc(100svh - 495px),min(47svh,108vw))}
  #sky{mask-image:linear-gradient(#000b 28%,#0004 56%,#0003)}
  #moon{height:100%;width:100%}
- #still{width:min(40vw,18svh)}
- section{width:min(84vw,480px);text-align:center}
+  section{width:min(84vw,480px);text-align:center}
  h1{font-size:min(8vw,44px);gap:6%}
  #work{font-size:clamp(10px,2.9vw,13px)}
  .line{font-size:15px;margin-top:14px}

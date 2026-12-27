@@ -9,7 +9,7 @@
   <meta name="description" content="Original gold paintings by Ellis Liu, each with a digital counterpart that moves with the sky. Public opening on 11 January 2027 at 11:11 am in Bangkok.">
   <link rel="icon" href="./shared/seal-192.png">
   <link rel="apple-touch-icon" href="./shared/seal-180.png">
-  <link rel="stylesheet" href="./opening.css?v=charcoal1">
+  <link rel="stylesheet" href="./opening.css?v=orbit1">
 </head>
 <body>
   <canvas id="charcoal" aria-hidden="true"></canvas>
@@ -23,8 +23,8 @@
     <button id="about" aria-haspopup="dialog">About the collection</button>
   </header>
   <main>
-    <figure aria-label="A lacquer moon sealed with the artist’s mark. Twenty eight lights follow the lunar mansions.">
-      <div id="still" aria-hidden="true"><img src="./shared/artist-seal.svg" alt=""></div>
+    <figure aria-label="Healing, a hand painted gold glyph beside a floating lacquer moon. Twenty eight lights follow the lunar mansions.">
+      <div id="still" aria-hidden="true"><img src="./shared/assets/healing.png" width="446" height="768" fetchpriority="high" alt=""><i></i></div>
       <canvas id="moon" aria-hidden="true"></canvas>
     </figure>
     <section aria-labelledby="name">
@@ -75,7 +75,7 @@
   <script defer src="./shared/lib/astronomy.browser.min.js"></script>
   <script defer src="./shared/sky-data.js"></script>
   <script defer src="./shared/sky.js"></script>
-  <script type="module" src="./moon.mjs"></script>
+  <script type="module" src="./moon.mjs?v=orbit1"></script>
   <script type="module" src="./charcoal.mjs"></script>
 </body>
 </html>

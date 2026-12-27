@@ -1,173 +1,189 @@
 import * as T from './lib/three.module.min.js';
-const tau=Math.PI*2;
-const ease=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
-const V=value=>({value});
-const add={transparent:true,depthWrite:false,blending:T.AdditiveBlending};
-const surface=`
- varying vec3 local,normalV,eye;
- void main(){
-   local=position;
-   normalV=normalMatrix*normal;
-   vec4 v=modelViewMatrix*vec4(position,1.);
-   eye=-v.xyz;gl_Position=projectionMatrix*v;
- }`;
-const lacquer=`
- varying vec3 local,normalV,eye;
- uniform sampler2D grain,stamp;
- uniform float heat,clock,stampOn;
- float ink(vec3 p){
-   vec2 i=floor(p.xy),t=fract(p.xy);
-   vec2 q=i+t*t*(3.-2.*t)+floor(p.z)*vec2(57.,17.);
-   vec2 n=texture2D(grain,(q+.5)/256.).rg;
-   float z=fract(p.z);return mix(n.x,n.y,z*z*(3.-2.*z));
- }
- void main(){
-   vec3 n=normalize(normalV),v=normalize(eye),p=normalize(local);
-   float edge=1.-abs(dot(n,v)),lat=abs(p.y);
-   float haze=ink(p*3.3);
-   float swirl=ink(p*9.+haze*3.);
-   float fleck=ink(p*47.+swirl*2.);
-   float coarse=ink(p*114.+2.3*fleck);
-   float dust=texture2D(grain,p.xy*1.61+p.z*.2).b;
-   float stone=.32*haze+.37*swirl+.20*fleck+.11*coarse;
-   vec3 l=normalize(vec3(-.73,.9,.24));
-   float diffuse=max(dot(l,n),0.);
-   float shine=pow(max(dot(n,normalize(v+l)),0.),16.);
-   float rim=pow(edge,2.)*(.30+1.45*diffuse);
-   vec3 color=vec3(.032,.029,.042)+vec3(.15,.145,.15)*(diffuse*.53+shine)*(.18+stone);
-   color+=vec3(.24,.18,.13)*max(0.,stone-.42)*(.35+diffuse*.7);
-   vec3 gold=mix(vec3(.69,.29,.075),vec3(1.,.86,.53),.28+.7*fleck);
-   float tide=p.y+.18*p.x+.065*p.z+.16*(swirl-.5)+.055*(fleck-.5);
-   float goldleaf=smoothstep(.45,.78,stone+.35*(dust-.5));
-   float veining=exp(-abs(tide-.33)*26.)+.63*exp(-abs(tide+.45)*35.);
-   color+=gold*(.2+.8*diffuse)*(.17+1.6*veining)*goldleaf;
-   color+=gold*rim*(.25+.9*stone)+vec3(.38,.42,.5)*pow(edge,4.)*(1.-diffuse);
-   float line=abs(lat-.005-.005*coarse);
-   float seam=(1.-smoothstep(.002,.009,line))*(.32+.78*dust+heat);
-   float etch=(1.-smoothstep(.0,.0032,abs(lat-.026)))*(.15+.65*dust);
-   float spark=pow(max(0.,dot(normalize(p.xz),vec2(sin(clock*1.3),cos(clock*1.3)))),18.);
-   color+=gold*((seam+etch)*(.64+.24*swirl+spark)+exp(-lat*25.)*(.085+heat*.64));
-   color+=vec3(1.,.79,.42)*pow(edge,6.)*(.35+diffuse);
-   if(!gl_FrontFacing)color=gold*(.22+heat*.95)*(.4+stone+2.*exp(-lat*10.));
-   if(p.z>.93&&stampOn>.0){
-     vec2 uv=p.xy*2.02+.5;
-     if(min(uv.x,uv.y)>.0&&max(uv.x,uv.y)<1.){
-       vec4 seal=texture2D(stamp,uv);
-       color=mix(color,seal.rgb*(.85+.25*coarse)+shine*.09,seal.a*stampOn*smoothstep(.12,.36,seal.r));
-     }
-   }
-   color+=vec3((dust-.5)*.032);
-   gl_FragColor=vec4(color,1.);
- }`;
-
-// A quiet corona behind the shell. Its size responds to the separation.
-const halo=`
- varying vec2 coord;uniform float heat,pulse,part,clock;
- void main(){
-   vec2 q=coord;float d=length(q);
-   float phi=atan(q.y,q.x);
-   float haze=.78+.09*sin(6.*phi+clock*.65)+.13*cos(13.*phi-clock*.4);
-   float a=exp(-d*d*.55)*(.10+.18*heat)*haze;
-   a+=exp(-abs(d-1.)*10.)*.14*haze*(1.-part);
-   a+=pulse*(.56*exp(-d*d*2.4)+.32*exp(-d*4.));
-   a*=1.-smoothstep(.86,1.,part);
-   gl_FragColor=vec4(mix(vec3(.85,.46,.21),vec3(1.,.8,.54),pulse),a);
- }`;
-const pointFragment=`
- varying vec4 fire;
- void main(){
-   vec2 p=gl_PointCoord-.5;float r=dot(p,p);
-   float a=exp(-r*22.)+.53*exp(-r*75.);
-   gl_FragColor=vec4(fire.rgb,fire.a*a);
- }`;
-// The bright bead and the spacing of the other 27 beads come from the
-// determinative stars at assignment. The track itself is an artistic orbit.
-const necklace=`
- uniform float clock,motion,heat,part,px,shine,spin;
- attribute vec3 seed;
- varying vec4 fire;
- void main(){
-   float a=position.x+spin+motion*3.9+clock*.043*(1.+seed.y*.22*(1.-step(.999,seed.z)));
-   float r=position.y+part*(1.4+seed.z*1.7);
-   vec3 p=vec3(r*sin(a),position.z+.045*sin(a*2.+clock*.35),r*cos(a));
-   p.y+=part*(seed.x-.5)*1.5;
-   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-   float star=step(.999,seed.z);
-   float picked=step(1.5,seed.z);
-   gl_PointSize=px*(1.1+2.1*seed.x+star*3.+picked*(5.+9.*heat));
-   float light=.55+.45*sin(seed.y*40.+clock*.61+a);
-   fire=vec4(mix(vec3(.93,.54,.24),vec3(1.,.91,.68),seed.y),
-     (.07+.32*light+.55*star+picked*shine)*(1.-part));
- }`;
-
-function texture(random){
- const data=new Uint8Array(256*256*4);
- for(let i=0;i<data.length;i+=4){data[i]=random()*255;data[i+2]=random()*255;data[i+3]=255;}
- for(let i=0;i<65536;i++)data[4*i+1]=data[4*((i+57+17*256)%65536)];
- const t=new T.DataTexture(data,256,256);
- t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;
- return t;
+const R=Math.PI/180,LAT=13.7563,LON=100.5018;               // Bangkok
+function horizon(ra,dec,gst){const h=(gst*15+LON-ra)*R,d=dec*R,f=LAT*R;const alt=Math.asin(Math.sin(f)*Math.sin(d)+Math.cos(f)*Math.cos(d)*Math.cos(h));
+ const az=Math.atan2(-Math.cos(d)*Math.sin(h),Math.sin(d)*Math.cos(f)-Math.cos(d)*Math.cos(h)*Math.sin(f));return{alt:alt/R,az:(az/R+360)%360};}
+// Two depths, with one small public impression of Healing.
+const vertex = `
+ varying vec2 vUv;
+ void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+`;
+const varnish=`
+ varying vec2 vUv;
+ uniform float elapsed,phase,bearing,twist;
+ 
+float lSeed(vec2 p) {
+  vec3 r=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
+  r+=dot(r,r.yzx+19.19);
+  return fract((r.x+r.y)*r.z);
 }
-function mansions(sky,random){
- const {stars,moon}=sky,beads=[],verts=[];
- // Angular distance relative to the Moon's mansion. Declination lifts the thread.
- const theta=i=>(stars[i].ra-stars[moon.lodge.i].ra)*Math.PI/180;
- for(let j=0;j<28;j++){
-   verts.push(theta(j),1.42,stars[j].dec*.004);
-   beads.push(random(),random(),j===moon.lodge.i?2:1);
- }
- for(let j=0;j<4400;j++){
-   const a=random()*tau;
-   let r=j<2100?1.42:1.46+.27*Math.cos(a+.41);
-   const width=j<1800?.002:.065*(.5+.5*Math.sin(3*a));
-   verts.push(a,r+width*(random()-.5),width*(random()-.5)+(j<2100?0:.24*Math.sin(a+.5)));
-   beads.push(random(),random(),random()*.98);
- }
- const g=new T.BufferGeometry();
- g.setAttribute('position',new T.Float32BufferAttribute(verts,3));
- g.setAttribute('seed',new T.Float32BufferAttribute(beads,3));
- return g;
+float lSilk(vec2 xy) {
+  vec2 cell=floor(xy), f=fract(xy);
+  f=f*f*(3.-2.*f);
+  return mix(mix(lSeed(cell),lSeed(cell+vec2(1,0)),f.x),
+             mix(lSeed(cell+vec2(0,1)),lSeed(cell+1.),f.x),f.y);
 }
-// The only object here is a closed, hand-turnable sphere.
-export function createMoon({sky,small,reduced,invalidate}){
- let seed=(Math.floor(+sky.date/1000)%2147483646)+1;
- const random=()=>((seed=seed*16807%2147483647)/2147483647);
- const stage=new T.Scene(),lens=new T.PerspectiveCamera(small ? 41 : 46,1,.05,60);
- const U={heat:V(0),part:V(0),pulse:V(0),clock:V(0),motion:V(0),px:V(1),shine:V(1),spin:V(0),stampOn:V(0),
-   stamp:V(null),grain:V(texture(random))};
- U.stamp.value=new T.TextureLoader().load(new URL('./seal-192.png',import.meta.url).href,()=>{
-   U.stampOn.value=1;invalidate();
- });
- const skin=new T.ShaderMaterial({uniforms:U,vertexShader:surface,fragmentShader:lacquer});
- const shell=new T.Mesh(new T.SphereGeometry(1,112,56),skin);
- const corona=new T.Mesh(new T.PlaneGeometry(9,9),new T.ShaderMaterial({...add,uniforms:U,
-    vertexShader:'varying vec2 coord;void main(){coord=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:halo}));
- corona.renderOrder=-10;corona.position.z=-1.1;
- const beads=new T.Points(mansions(sky,random),new T.ShaderMaterial({...add,uniforms:U,vertexShader:necklace,fragmentShader:pointFragment}));
- beads.frustumCulled=false;
- stage.add(shell,corona,beads);
- let t=0,angle=0,goal=0,press=0,active=false;
+// Premultiplied colour. The translucent atmosphere does not darken the stars.
+vec4 lMoon(vec2 q,float px,float phase,float azimuth,float clock) {
+  float d=length(q);
+  if(d>1.85) return vec4(0.);
+  float lit=.5-.5*cos(phase);
+  vec2 axis=normalize(vec2(sin(phase),.49-.26*cos(azimuth)));
+  vec2 dir=q/max(d,.0001);
+  float lobe=clamp(.5+.5*dot(axis,dir),0.,1.);
+  vec3 amber=vec3(.94,.63,.31);
+  vec3 silk=vec3(1.,.86,.59);
+  float halo=(exp(-abs(d-1.)*18.)*.099+exp(-abs(d-1.)*3.9)*.065)
+             *pow(lobe,3.)*(.57+.43*lit)*(1.-smoothstep(1.37,1.85,d));
+  vec3 glow=halo*mix(amber,silk,.57);
+  if(d>1.+px) return vec4(glow,0.);
+  float z=sqrt(max(0.,1.-d*d));
+  vec3 n=vec3(q,z);
+  float lightZ=-cos(phase);
+  vec3 light=vec3(axis*abs(sin(phase)),lightZ);
+  float diffuse=max(dot(n,light),0.);
+  float glaze=pow(max(0.,dot(n,normalize(light+vec3(.0,.07,1.)))),21.);
+  // With the tilt, the grain and the mark of the two lacquer halves move
+  // across the same surface. They never swim independently of one another.
+  float roll=.255+.026*sin(clock*.39);
+  float pitch=.133+.062*sin(clock*.48);
+  float spin=twist+.29*sin(clock*.231);
+  vec3 v=n;
+  v.xy=mat2(cos(roll),-sin(roll),sin(roll),cos(roll))*v.xy;
+  v.yz=mat2(cos(pitch),sin(pitch),-sin(pitch),cos(pitch))*v.yz;
+  v.xz=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*v.xz;
+  vec2 u=v.xy+vec2(.17,-.14)*v.z;
+  float cloud=lSilk(3.3*u+6.21);
+  float swirl=lSilk(vec2(6.6,10.7)*u+2.1*cloud);
+  float veins=lSilk(24.*u+3.1*swirl);
+  float grain=lSilk(78.*u+1.1*veins);
+  float grit=lSilk(190.*u);
+  float stone=.26*cloud+.35*swirl+.22*veins+.12*grain+.05*grit;
+  float copper=smoothstep(.511,.789,stone+.22*(grain-.5)+.13*(grit-.5));
+  vec3 gold=mix(amber,silk,.21+.74*veins);
+  vec3 shell=vec3(.016,.015,.025)+vec3(.034,.036,.045)*stone;
+  shell+=vec3(.12,.116,.123)*(.18+.82*stone)*(.58*diffuse+.61*glaze)*(.7+.3*lit);
+  shell+=vec3(.068,.048,.03)*max(0.,stone-.39);
+  float tide=v.y+.091*v.x+.074*v.z+.154*(swirl-.5)+.048*(veins-.5);
+  float islands=exp(-abs(tide-.322)*22.)+.81*exp(-abs(tide+.451)*31.);
+  float scatter=copper*(.14+.95*diffuse)*(.14+.98*islands);
+  float seam=abs(v.y+.005*(veins-.5)+.003*(grain-.5));
+  float width=max(px*.8,.004);
+  float cut=(1.-smoothstep(.0,width+.005,seam))*(.31+.48*grain+.41*veins)
+            +.18*(1.-smoothstep(.0,width,abs(seam-.019)));
+  float glitter=exp(-55.*pow(abs(v.x-.73*sin(clock*.54+.78)),2.));
+  float suture=(.28+.53*diffuse+glitter)*cut*min(1.,.014/width);
+  float edge=1.-z;
+  float chalk=exp(-max(0.,1.-d)*75.)*pow(lobe,2.5);
+  float rim=(.066+.93*lobe*lobe)*pow(edge,2.6)*(.29+1.1*stone);
+  shell+=gold*(scatter+suture+rim+.039*exp(-seam*22.))*1.0000;
+  shell+=silk*chalk*(.28+.32*grain);
+  shell+=vec3(.16,.144,.156)*pow(edge,4.)*(1.-lobe);
+  float a=1.-smoothstep(1.-px,1.+px,d);
+  return vec4(shell*a+glow*(1.-a),a);
+}
+
+ void main(){
+   vec2 q=(vUv-.5)*3.74;
+   gl_FragColor=lMoon(q,max(.00075,fwidth(q.x)),phase,bearing,elapsed)*.92;
+ }
+`;
+const pigment=`
+ varying vec2 vUv;
+ uniform sampler2D paint;
+ uniform float elapsed,phase,twist;
+ uniform vec2 glance;
+ float heightAt(vec2 p){
+   vec4 c=texture2D(paint,p);
+   return c.a*(.36+.64*c.g);
+ }
+ void main(){
+   vec2 q=vUv;
+   vec4 ink=texture2D(paint,q);
+   if(ink.a<.003)discard;
+   // Raking light follows the ridges of the photographed pigment.
+   vec2 e=vec2(2./446.,2./768.);
+   vec2 slope=vec2(heightAt(q-vec2(e.x,0.))-heightAt(q+vec2(e.x,0.)),
+              heightAt(q-vec2(0.,e.y))-heightAt(q+vec2(0.,e.y)));
+   vec3 n=normalize(vec3(slope*1.54,1.));
+   vec3 key=normalize(vec3(-.56+.22*glance.x+.11*sin(elapsed*.38)+.18*sin(twist),
+                          .58-.17*glance.y,.67));
+   float lit=smoothstep(-.42,.95,dot(n,key));
+   float lum=dot(ink.rgb,vec3(.3,.59,.11));
+   float crest=fract(elapsed*.092+phase*.19-(1.-q.y+.1*q.x)*.68+.15)-.5;
+   float vein=exp(-crest*crest*147.);
+   float tide=sin(elapsed*.72+phase-5.*q.y+2.*q.x);
+   vec3 gold=ink.rgb*vec3(1.04,.88,.69)*(.67+.40*smoothstep(.30,.82,lum));
+   gold*=mix(vec3(.41,.34,.28),vec3(1.10,1.09,1.1),lit);
+   gold*=.93+.05*tide+.15*vein;
+   float glint=pow(max(dot(n,normalize(key+vec3(0.,0.,1.))),0.),17.);
+   gold+=vec3(1.,.81,.48)*glint*(.085+.17*vein);
+   gl_FragColor=vec4(gold*ink.a,ink.a);
+ }
+`;
+export function createMoon({sky,reduced,image}){
+ const stage=new T.Scene(),eye=new T.OrthographicCamera(0,1,1,0,.01,30);
+ eye.position.z=10;
+ const paint=new T.Texture(image);
+ paint.needsUpdate=true;
+ const u={paint:{value:paint},elapsed:{value:0},phase:{value:0},bearing:{value:0},twist:{value:0},glance:{value:new T.Vector2()}};
+ const plane=(fragmentShader,z)=>{
+   const m=new T.Mesh(new T.PlaneGeometry(),new T.ShaderMaterial({
+     uniforms:u,transparent:true,premultipliedAlpha:true,depthWrite:false,
+     vertexShader:vertex,fragmentShader
+   }));
+   m.position.z=z;stage.add(m);return m;
+ };
+ const orb=plane(varnish,0),work=plane(pigment,2);
+ const constellation=new T.BufferGeometry();
+ const coords=new T.BufferAttribute(new Float32Array(28*3),3);
+ constellation.setAttribute('position',coords);
+ const lights=new T.Points(constellation,new T.PointsMaterial({
+   sizeAttenuation:false,transparent:true,opacity:.32,color:0xf3d7a6,depthWrite:false
+ }));
+ lights.frustumCulled=false;
+ stage.add(lights);
+ let t=0,angle=0,goal=0,active=false,tx=0,ty=0,next=0;
+ let x,y,r,gx,gy,scale;
+ function orient(now){
+   const s=next===0?sky:SKY.sky(new Date(now));
+   const moon=s.moon;
+   u.phase.value=Astronomy.MoonPhase(s.date)*R;
+   u.bearing.value=horizon(moon.ra,moon.dec,Astronomy.SiderealTime(s.date)).az*R;
+   s.stars.forEach((star,i)=>{
+     const a=(star.ra-s.stars[moon.lodge.i].ra)*R;
+     coords.setXYZ(i,1.34*Math.sin(a),star.dec*.004+.32*Math.cos(a),0);
+   });
+   coords.needsUpdate=true;
+   next=now+60000;
+ }
+ const satellite=document.querySelector('#still i');
  return {
+   resize(w,h){
+     eye.right=w;eye.top=h;eye.updateProjectionMatrix();
+     x=satellite.offsetLeft;y=h-satellite.offsetTop;r=satellite.offsetHeight*.5;
+     gx=image.offsetLeft;gy=h-image.offsetTop;
+     orb.scale.set(3.74*r,3.74*r,1);work.scale.set(image.offsetWidth,image.offsetHeight,1);
+     lights.scale.set(r,r,1);lights.material.size=Math.min(1.32,r*.022);
+     scale=Math.min(1,h/640);
+   },
+   look(px,py){tx=px;ty=py},
    turn(dx,down){if(reduced())return;goal+=dx;active=down},
    draw(renderer,dt){
-     if(!reduced())t+=dt;
-     angle+=(goal-angle)*(1-Math.exp(-dt*14));
+     const now=Date.now();
+     if(now>=next)orient(now);
+     const still=reduced();
+     if(!still)t+=dt;
+     angle=still?0:angle+(goal-angle)*(1-Math.exp(-dt*14));
      if(!active)goal*=Math.exp(-dt*2.8);
-     const {width,height}=renderer.domElement;
-     lens.aspect=width/height;
-     lens.fov=Math.max(small ? 41 : 46,2*Math.atan(.316/lens.aspect)*180/Math.PI);
-     lens.position.z=5.55;lens.updateProjectionMatrix();
-     U.px.value=renderer.getPixelRatio()*Math.min(1.28,Math.max(.95,height/renderer.getPixelRatio()/810));
-     U.clock.value=t;
-     press+=((active?1:0)-press)*(1-Math.exp(-dt*7));
-     U.heat.value=.20*press;U.spin.value=angle*.4;
-     U.shine.value=.7+.29*Math.sin(t*1.4);
-     const orbit=.068*Math.sin(t*.51);
-     shell.rotation.set(-.11+orbit,angle+orbit,.215+.036*Math.sin(t*.57),'ZXY');
-     shell.position.y=.023*Math.sin(t*.94);
-     shell.scale.setScalar(1-.055*press);
-     beads.rotation.set(-.25+.085*Math.cos(t*.45),0,.30,'ZXY');
-     renderer.render(stage,lens);
+     const g=u.glance.value,k=1-Math.exp(-dt*3.8);
+     if(still)g.set(0,0);else g.set(g.x+(tx-g.x)*k,g.y+(ty-g.y)*k);
+     const time=still?0:t;
+     u.elapsed.value=time;u.twist.value=angle;
+     orb.position.set(x+scale*(3.1*Math.sin(time*.27)-2*g.x),y+scale*(4.8*Math.sin(time*.46)+1.8*g.y),0);
+     lights.position.copy(orb.position);lights.position.z=-.1;
+     lights.rotation.z=.26+.02*Math.sin(time*.39);
+     work.position.set(gx+scale*(1.8*Math.sin(time*.29)-7*g.x+6*Math.sin(angle)),gy+scale*(2.4*Math.sin(time*.32)+4*g.y),2);
+     renderer.render(stage,eye);
    }
  };
 }
