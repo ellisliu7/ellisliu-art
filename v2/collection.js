@@ -2,12 +2,9 @@ const media = file => '/v2/media/' + file
 const works = [
   ['Venus', '2026 · Graphite, charcoal & gold on paper · 38.5 × 56.5 cm', 'venus-art.jpg', '', 'venus'],
   ['Ganymede', '2026 · Graphite and gold acrylic on paper · 42 × 60 cm', 'ganymede-art.jpg', '', 'ganymede'],
-  ['Portal of Infinite Reflections', '2025 · Oil & resin on canvas · Ø 80 cm', 'portal.jpg', 'round'],
   ['Lemuria Awakening', '2025 · Oil & resin on canvas · Ø 80 cm', 'lemuria.jpg', 'round'],
+  ['Portal of Infinite Reflections', '2025 · Oil & resin on canvas · Ø 80 cm', 'portal.jpg', 'round'],
   ['The Glitch Between Realms', '2025 · Oil & resin on canvas · Ø 80 cm', 'glitch.jpg', 'round'],
-  ['Divine Feminine and Masculine', '2025 · Oil on canvas · Ø 40 cm', 'divine.jpg', 'round'],
-  ['Dreamscape', '2025 · Oil on canvas · Ø 40 cm', 'dreamscape.png', 'masked'],
-  ['Eye of Cleopatra', '2025 · Oil on canvas · Ø 40 cm', 'cleopatra.png', 'masked'],
   ['Birth and Beginnings', '2024 · Oil on canvas · 46 × 46 cm', 'birth.png'],
   ['Evolution and Growth', '2024 · Oil on canvas · 46 × 46 cm', 'evolution.jpg']
 ].map(([title,meta,file,shape,process]) => ({title,meta,img:media(file),shape,process}))
