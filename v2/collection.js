@@ -2,6 +2,7 @@ const media = file => '/v2/media/' + file
 const works = [
   ['Venus', '2026 · Graphite, charcoal & gold on paper · 38.5 × 56.5 cm', 'venus-art.jpg', '', 'venus'],
   ['Ganymede', '2026 · Graphite and gold acrylic on paper · 42 × 60 cm', 'ganymede-art.jpg', '', 'ganymede'],
+  ['Personal Zeitgeist', '2026 · Graphite on paper', 'personal-zeitgeist.jpg'],
   ['Lemuria Awakening', '2025 · Oil & resin on canvas · Ø 80 cm', 'lemuria.jpg', 'round'],
   ['Portal of Infinite Reflections', '2025 · Oil & resin on canvas · Ø 80 cm', 'portal.jpg', 'round'],
   ['The Glitch Between Realms', '2025 · Oil & resin on canvas · Ø 80 cm', 'glitch.jpg', 'round'],
