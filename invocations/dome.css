@@ -1,0 +1,75 @@
+/* The public opening remains in normal page flow. Only the sky takes over gestures. */
+#moon{touch-action:pan-y;cursor:auto}
+.lit #moon{cursor:grab}
+.lit #moon:active{cursor:grabbing}
+.lit #still,.lit #depth{opacity:0}
+#charcoal.painted{transition-duration:.45s}
+#depth{transition:opacity .45s}
+#enter{pointer-events:auto;position:absolute;bottom:3.6svh;left:51.78%;transform:translateX(-50%);white-space:nowrap;gap:11px;font-size:15px;z-index:1;letter-spacing:.01em;text-shadow:0 1px 12px #0009}
+#enter svg{width:29px;height:29px;color:#ffdeaa;stroke-width:1.05}
+#enter:hover svg{transform:rotate(-18deg)}
+#enter svg{transition:transform .6s}
+header,main{transition:opacity .65s ease}
+body.wander{overflow:hidden;overscroll-behavior:none}
+body.wander main,body.wander header{pointer-events:none;opacity:0;transition-duration:.36s}
+#visit,#move,#edges{position:fixed;inset:0}
+#visit{z-index:9;isolation:isolate;color:var(--ivory);font-size:15px;user-select:none;-webkit-user-select:none;touch-action:none}
+#move{touch-action:none;outline:none;cursor:grab}
+#move:active{cursor:grabbing}
+#edges{transition:opacity .45s;pointer-events:none;background:linear-gradient(#09090d49,transparent 18%,transparent 81%,#07070b61)}
+#visit.quiet #edges{opacity:0}
+#visit.quiet #move{cursor:none}
+#visit.quiet button{pointer-events:none}
+#visit button{gap:10px;text-shadow:0 1px 12px #000;pointer-events:auto;min-height:46px;min-width:44px}
+#visit button[aria-pressed=true]{color:var(--light)}
+#topline,#bottomline,.actions{display:flex;align-items:center;justify-content:space-between}
+#topline,#bottomline{position:absolute;left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right))}
+#topline{top:max(3.5svh,env(safe-area-inset-top))}
+#bottomline{bottom:max(3.6svh,env(safe-area-inset-bottom))}
+.actions{gap:24px}
+#guide{position:absolute;bottom:max(calc(3.6svh + 12px),calc(env(safe-area-inset-bottom) + 12px));width:100%;text-align:center;font-size:14px;color:#e2dcd4;text-shadow:0 0 12px #000;transition:opacity 1s}
+#guide.gone{opacity:0}
+#drift i{width:30px;height:30px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%}
+#drift i:before{content:"";margin-left:3px;border-left:8px solid currentColor;border-block:5px solid transparent}
+#drift[aria-pressed=true] i:before{margin:0;border-block:0;border-inline:2px solid currentColor;width:4px;height:10px}
+#homeView svg{color:#f2d29e}
+@media(max-width:800px),(orientation:portrait){
+ .lit figure{margin-bottom:42px}
+ #enter{bottom:-40px;left:50%;gap:8px;font-size:14px}
+ #enter svg{width:23px;height:23px}
+ .lit #still img{height:min(88%,85vw)}
+ .lit #type{margin-top:8px}
+ .lit .opening{margin-top:21px}
+ .lit #notify{margin-top:15px}
+ .lit .line{margin-top:10px}
+ .lit #clock{margin-top:13px}
+ #topline,#bottomline{left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right))}
+ #topline{top:max(10px,env(safe-area-inset-top))}
+ #visit{font-size:14px}
+ #visit button{gap:7px}
+ .actions{gap:5px}
+ #sound span{display:none}
+ #guide{font-size:13px;bottom:max(calc(3.6svh + 60px),calc(env(safe-area-inset-bottom) + 60px));padding-inline:17px}
+}
+@media (max-width:800px) and (orientation:landscape){#guide{display:none}}
+@media (prefers-reduced-motion:reduce){.lit #moon{pointer-events:auto}*{transition:none!important}}
+@media (max-width:800px),(orientation:portrait){
+ .lit figure{height:clamp(175px,calc(100svh - 520px),min(47svh,108vw))}
+ .lit main{padding-bottom:max(11px,env(safe-area-inset-bottom))}
+}
+@media(max-width:365px){
+ #bottomline,#topline{left:max(13px,env(safe-area-inset-left));right:max(13px,env(safe-area-inset-right))}
+ #visit{font-size:13px}
+ #visit button{gap:6px}
+}
+/* The painting stays available if 3D rendering or the phone sensors are unavailable. */
+#still i{display:none}
+#moon{pointer-events:none}
+.lit #moon{pointer-events:auto}
+#move:focus-visible{outline:1px solid #e9c98c70;outline-offset:-3px}
+#enter,#visit button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-height:510px) and (orientation:landscape){
+ #guide{display:none}
+ #topline{top:max(6px,env(safe-area-inset-top))}
+ #bottomline{bottom:max(6px,env(safe-area-inset-bottom))}
+}

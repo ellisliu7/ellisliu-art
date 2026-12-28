@@ -157,4 +157,5 @@ function start(){
   canvas.addEventListener('webglcontextrestored',()=>{lost=false;resize()});
   resize();
 }
-start();
+if(!document.getElementById('visit'))start();
+export {A,R,clamp,smooth,horizon,ofDate,flowTime,PERIOD,canvas,still,distant,about,V,camera,uniforms,sunlight,fog};

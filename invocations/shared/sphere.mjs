@@ -9,7 +9,7 @@ const vertex = `
 `;
 const varnish=`
  varying vec2 vUv;
- uniform float elapsed,phase,bearing,twist;
+ uniform float elapsed,phase,bearing,twist,moonLight;
  
 float lSeed(vec2 p) {
   vec3 r=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
@@ -84,13 +84,13 @@ vec4 lMoon(vec2 q,float px,float phase,float azimuth,float clock) {
 
  void main(){
    vec2 q=(vUv-.5)*3.74;
-   gl_FragColor=lMoon(q,max(.00075,fwidth(q.x)),phase,bearing,elapsed)*.92;
+   gl_FragColor=lMoon(q,max(.00075,fwidth(q.x)),phase,bearing,elapsed)*moonLight;
  }
 `;
 const pigment=`
  varying vec2 vUv;
  uniform sampler2D paint;
- uniform float elapsed,phase,twist;
+ uniform float elapsed,phase,twist,awakening;
  uniform vec2 glance;
  float heightAt(vec2 p){
    vec4 c=texture2D(paint,p);
@@ -114,9 +114,9 @@ const pigment=`
    float tide=sin(elapsed*.72+phase-5.*q.y+2.*q.x);
    vec3 gold=ink.rgb*vec3(1.04,.88,.69)*(.67+.40*smoothstep(.30,.82,lum));
    gold*=mix(vec3(.41,.34,.28),vec3(1.10,1.09,1.1),lit);
-   gold*=.93+.05*tide+.15*vein;
+   gold*=.94+(.029+.055*awakening)*tide+(.085+.17*awakening)*vein;
    float glint=pow(max(dot(n,normalize(key+vec3(0.,0.,1.))),0.),17.);
-   gold+=vec3(1.,.81,.48)*glint*(.085+.17*vein);
+   gold+=vec3(1.,.81,.48)*glint*(.08+(.14+.26*awakening)*vein);
    gl_FragColor=vec4(gold*ink.a,ink.a);
  }
 `;
@@ -125,7 +125,7 @@ export function createMoon({sky,reduced,image}){
  eye.position.z=10;
  const paint=new T.Texture(image);
  paint.needsUpdate=true;
- const u={paint:{value:paint},elapsed:{value:0},phase:{value:0},bearing:{value:0},twist:{value:0},glance:{value:new T.Vector2()}};
+ const u={moonLight:{value:.92},awakening:{value:.38},paint:{value:paint},elapsed:{value:0},phase:{value:0},bearing:{value:0},twist:{value:0},glance:{value:new T.Vector2()}};
  const plane=(fragmentShader,z)=>{
    const m=new T.Mesh(new T.PlaneGeometry(),new T.ShaderMaterial({
      uniforms:u,transparent:true,premultipliedAlpha:true,depthWrite:false,
@@ -187,3 +187,5 @@ export function createMoon({sky,reduced,image}){
    }
  };
 }
+
+export {vertex,pigment,varnish};
