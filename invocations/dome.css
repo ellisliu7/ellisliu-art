@@ -73,3 +73,33 @@ body.wander main,body.wander header{pointer-events:none;opacity:0;transition-dur
  #topline{top:max(6px,env(safe-area-inset-top))}
  #bottomline{bottom:max(6px,env(safe-area-inset-bottom))}
 }
+
+/* On phones the projected painting follows the size of the original image.
+   Keep a generous frame even with the browser bars visible. */
+@media (orientation:portrait) and (max-width:600px) {
+  figure, .lit figure {
+    /* Leave a complete signup line in view unless that would crowd the work. */
+    --top-extra:max(0px, env(safe-area-inset-top) - 10px);
+    height:min(111vw,clamp(44svh,100svh - 380px - var(--top-extra),47.5svh));
+  }
+  #still img, .lit #still img {height:min(96%,106vw);top:50%}
+  .lit figure {margin-bottom:38px}
+  #enter {bottom:-39px;font-size:13px}
+  #enter svg {width:21px;height:21px}
+  h1 {max-width:clamp(214px,65vw,320px);margin-inline:auto}
+  #work {font-size:clamp(9px,2.4vw,11px);letter-spacing:.1em}
+  .line, .lit .line {font-size:13px;margin-top:7px}
+  .opening, .lit .opening {margin-top:17px}
+  #phase {font-size:10px}
+  .date {margin-top:4px;font-size:14px}
+  #clock, .lit #clock {max-width:clamp(238px,69vw,340px);margin-top:11px}
+  #clock b {font-size:clamp(26px,7.2vw,32px)}
+  #clock i {font-size:17px}
+  #access {margin-top:10px;font-size:12px}
+  #notify, .lit #notify {margin-top:8px}
+  #reminder button {font-size:14px;gap:8px}
+  #email, #reminder button {min-height:44px}
+  #email::placeholder {font-size:14px}
+  #note {margin-top:8px}
+  #calendar {font-size:12px}
+}
