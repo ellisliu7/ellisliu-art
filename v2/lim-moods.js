@@ -79,7 +79,7 @@ function limMoods(host,wake){
    tilt=Math.sin(elapsed/70)*Math.max(0,1-elapsed/550)*(mode==='grumpy'?12:7)
    lift=Math.max(0,Math.sin(elapsed/90))*Math.max(0,1-elapsed/500)*5
   }else if(mode==='dance'){
-   const beat=typeof selectedTrack!=='undefined'&&selectedTrack==='offsignal'?535:750
+   const beat=typeof selectedTrack!=='undefined'&&selectedTrack==='offsignal'?600:750
    const phase=elapsed/beat*Math.PI*2
    pose=[1,5,2,0][Math.floor(elapsed/(beat/2))%4];lift=2+Math.abs(Math.sin(phase))*9;tilt=Math.sin(phase/2)*13;stretch=1+Math.sin(phase)*.07
   }

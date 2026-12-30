@@ -164,7 +164,7 @@ document.addEventListener('click',e=>{
  }
 })
 const wind=el('wind')
-const tracks={anamnesis:{name:'ANAMNESIS',file:'/v2/anamnesis.mp3',volume:.42},offsignal:{name:'OFF SIGNAL',file:'/v2/off-signal.mp3',volume:.73}}
+const tracks={anamnesis:{name:'ANAMNESIS',file:'/v2/anamnesis.mp3',volume:.42},offsignal:{name:'OFF SIGNAL',file:'/v2/off-signal-dub.mp3',volume:.73}}
 let selectedTrack='anamnesis'
 try{const saved=localStorage.getItem('ellis-soundtrack');if(tracks[saved])selectedTrack=saved}catch{}
 const trackPicker=el('track')
