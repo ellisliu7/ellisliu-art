@@ -189,3 +189,9 @@ html.lim-borrowed-cursor,html.lim-borrowed-cursor *{cursor:none!important}
 @media(max-width:720px){#track{font-size:9px;max-width:78px;padding:4px 0}header{gap:1.3vw}}
 @media(max-width:370px){#track{max-width:62px;font-size:8px}#home span{font-size:.65rem}}
 @media(prefers-reduced-motion:reduce){.limThought{animation:none!important}}
+
+/* Brief personality reactions, separate from section navigation. */
+[data-lim-mood="poke"]>.limExtras>.limThought,[data-lim-mood="grumpy"]>.limExtras>.limThought,[data-lim-mood="dance"]>.limExtras>.limThought{display:block}
+[data-lim-mood="grumpy"]>.limExtras>.limThought{border-color:#ee573e;color:#ffe1d8;font-weight:bold}
+[data-lim-mood="dance"]>.limExtras>.limThought{background:transparent;border-color:transparent;box-shadow:none;color:#ecd28e;font-size:15px;animation:limDrift .85s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){[data-lim-mood="dance"]>.limExtras>.limThought{animation:none!important}}
