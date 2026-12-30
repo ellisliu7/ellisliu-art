@@ -136,7 +136,7 @@ async function openSky(){
    coords.needsUpdate=true;updated=ms;
  }
  let w,h,h0,ox,oy,ratio,gSize,origin=[],short=false;
- let t=0,amount=0,velocity=0,last=-1,hazeAt=-1;
+ let t=0,amount=0,last=-1,hazeAt=-1;
  const aim=new T.Vector2(),glance=u.glance.value;
  function measure(){
    const b=hero.getBoundingClientRect();
@@ -154,12 +154,10 @@ async function openSky(){
    starMaterial.uniforms.px.value=ratio*(mobile?1.07:.94);marks.material.size=1.25*ratio;
    gSize=Math.min(.705*h,1.075*w);measure();hazeAt=-1;wake();
  }
- // A closed three-minute path adapted from Motion. Keep free head turns independent of travel.
- const path=new T.CatmullRomCurve3([[0,0,0],[.49,.14,-.38],[.89,.11,-.51],[1.27,-.31,.26],[.75,-.42,.98],[-.17,-.24,.75],[-.91,.21,.15],[-1.03,.28,-.46],[-.56,.14,-.28]].map(a=>V(...a)),true,'catmullrom',.48);
- path.arcLengthDivisions=800;
- const offset=V(),goal=V(),tour=V(),base=V(),forward=V(),smoothTour=V();
+ // Keep the viewer anchored. Only pinch, scroll or keyboard input moves the eye.
+ const offset=V(),goal=V(),base=V(),forward=V();
  const manual=new T.Quaternion(),eye=new T.Quaternion(),angle=new T.Euler(0,0,0,'YXZ');
- let pitch=0,yaw=0,phase=0,drift=false,auto=false,started=false;
+ let pitch=0,yaw=0,started=false;
  const pointers=new Map();
  function place(p,x,y,d){
    return p.set((x-ox)*d*2*hTan()/h,(oy-y)*d*2*hTan()/h,-d);
@@ -171,22 +169,13 @@ async function openSky(){
    amount=calm?Number(active):clamp(amount+(active?1:-1)*transition/(active?1.38:1.06),0,1);
    const f=smooth(0,1,amount),ease=calm?1:1-Math.exp(-dt*10);
    if(!calm)t+=dt*(.80+.33*strength);
-   if(drift&&!pointers.size&&!rotating){velocity=mix(velocity,1,1-Math.exp(-dt*1.62));phase=(phase+velocity*dt/180)%1}
-   else velocity=0;
-   path.getPointAt(phase,tour);
-   if(!active)tour.set(0,0,0);
-   smoothTour.lerp(tour,calm?1:1-Math.exp(-dt*4.2));
    offset.lerp(goal,ease);
    if(still.matches)aim.set(0,0);
    glance.lerp(aim,1-Math.exp(-dt*3.8));
    base.set(.066*Math.sin(t/8)+.063*glance.x,.034*Math.sin(t/7)-.045*glance.y,.052*Math.sin(t/11));
-   if(calm)base.set(0,0,0);
-   camera.position.copy(base).add(offset).add(smoothTour);
+   base.multiplyScalar(calm?0:1-f);
+   camera.position.copy(base).add(offset);
    camera.position.z=Math.max(camera.position.z,-1.75);
-   if(auto&&!tracking){
-     const v=forward.copy(painting.position).sub(camera.position);
-     yaw=Math.atan2(-v.x,-v.z);pitch=Math.atan2(v.y,Math.hypot(v.x,v.z));
-   }
    manual.setFromEuler(angle.set(pitch,yaw,0,'YXZ'));
    if(tracking)manual.premultiply(head);
    eye.slerp(manual,calm?1:1-Math.exp(-dt*(tracking?18:10)));
@@ -255,11 +244,12 @@ async function openSky(){
    if(lost)return;
    if(!started){started=true;body.classList.add('lit');canvas.classList.add('painted');button.hidden=false;requestAnimationFrame(size)}
    if(audio)brushSound.update({listener:camera,paintings:[audioSource],alignment:strength,sky:audioSky});
-   if(!still.matches||drift||tracking||pointers.size)wake();
+   if(!still.matches||tracking||pointers.size)wake();
  }
  function wake(){if(!frame&&!lost)frame=requestAnimationFrame(safeDraw)}
  function safeDraw(ms){try{draw(ms)}catch(error){console.error(error);fallback()}}
- const info=$('guide'), back=$('back'), sound=$('sound'), motion=$('motion'), glide=$('drift');
+ const info=$('guide'), back=$('back'), sound=$('sound'), motion=$('motion');
+ const manualHint=mobile?'Drag to look · Pinch to travel':'Drag to look · Scroll to travel';
  let idle,guideTimer,standby,audio=false;
  function guide(text){
    info.textContent=text;info.classList.remove('gone');clearTimeout(guideTimer);
@@ -268,36 +258,33 @@ async function openSky(){
  function quiet(on){visit.classList.toggle('quiet',on);if(on)pad.focus({preventScroll:true})}
  function reveal(){
    quiet(false);clearTimeout(idle);
-   if(tracking)idle=setTimeout(()=>quiet(true),4700);
- }
- function setDrift(on){
-   drift=on;glide.setAttribute('aria-pressed',String(on));glide.querySelector('span').textContent=on?'Pause drift':'Drift';
-   wake();
+   if(tracking)idle=setTimeout(()=>{if(active&&tracking&&!visit.querySelector('button:focus-visible'))quiet(true)},4000);
  }
  function center(){
-   goal.set(0,0,0);phase=0;velocity=0;yaw=pitch=0;auto=!tracking;
+   goal.set(0,0,0);yaw=pitch=0;
    if(tracking)anchor(new T.Quaternion());
    wake();
  }
- function enter(){
+ function enter(fromButton=false){
    if(active||lost||!started||about.open)return;
    nine.load();active=true;body.classList.add('wander');visit.hidden=false;quiet(false);
    document.querySelector('header').inert=true;document.querySelector('main').inert=true;
-   pad.focus({preventScroll:true});setDrift(!still.matches);auto=true;
-   guide(mobile?'Drag to look · Pinch to travel':'Drag to look · Scroll to travel');wake();
+   pad.focus({preventScroll:true});aim.set(0,0);
+   guide(manualHint);wake();
+   // Ask in the original Explore tap. Dragging the painting never prompts.
+   if(fromButton&&!motion.hidden&&!still.matches&&!manualOnly)startMotion();
  }
  function leave(){
    if(!active)return;
-   active=false;setDrift(false);auto=false;endMotion();pointers.clear();
-   yaw=pitch=0;phase=0;goal.set(0,0,0);aim.set(0,0);
+   active=false;endMotion();pointers.clear();
+   yaw=pitch=0;goal.set(0,0,0);aim.set(0,0);
    visit.hidden=true;body.classList.remove('wander');clearTimeout(idle);
    document.querySelector('header').inert=false;document.querySelector('main').inert=false;
    if(audio){audio=false;brushSound.disable();soundUI()}
    button.focus({preventScroll:true});measure();wake();
  }
- button.onclick=enter;back.onclick=leave;
+ button.onclick=()=>enter(true);back.onclick=leave;
  $('homeView').onclick=()=>{center();reveal()};
- glide.onclick=()=>{setDrift(!drift);reveal()};
  function soundUI(){sound.setAttribute('aria-pressed',String(audio));sound.querySelector('span').textContent=audio?'Sound on':'Sound off'}
  sound.onclick=async()=>{
    reveal();sound.disabled=true;
@@ -310,14 +297,14 @@ async function openSky(){
  const sample=new T.Quaternion(),basis=new T.Quaternion(),level=new T.Quaternion(),head=new T.Quaternion();
  const deviceEuler=new T.Euler(0,0,0,'YXZ'),stand=new T.Quaternion().setFromAxisAngle(V(1,0,0),-Math.PI/2);
  const up=V(0,1,0),z=V(0,0,1),turn=new T.Quaternion();
- let tracking=false,waiting=false,rotationTimer,rotating=false,relock=false,oldAngle,id=0;
+ let manualOnly=false,tracking=false,waiting=false,rotationTimer,rotating=false,relock=false,oldAngle,id=0;
  const screenAngle=()=>Number(screen.orientation?.angle??window.orientation??0);
  function anchor(target){
    const heading=deviceEuler.setFromQuaternion(sample,'YXZ').y;
    const facing=deviceEuler.setFromQuaternion(target,'YXZ').y;
    basis.setFromAxisAngle(up,facing-heading);
    level.copy(basis).multiply(sample).invert().multiply(target);
-   head.copy(target);yaw=pitch=0;auto=false;
+   head.copy(target);yaw=pitch=0;
  }
  function track(e){
    if(!active||document.hidden||![e.alpha,e.beta,e.gamma].every(Number.isFinite))return;
@@ -327,12 +314,17 @@ async function openSky(){
    sample.setFromEuler(deviceEuler.set(e.beta*R,e.alpha*R,-e.gamma*R,'YXZ')).multiply(stand).multiply(turn.setFromAxisAngle(z,-a*R)).normalize();
    if(waiting||relock){
      anchor(camera.quaternion);oldAngle=a;relock=false;
-     if(waiting){clearTimeout(standby);waiting=false;tracking=true;motionUI();guide('Tap to show controls');reveal()}
+     if(waiting){
+       clearTimeout(standby);waiting=false;tracking=true;manualOnly=false;
+       motionUI();guide('Move your phone to look around');reveal();
+     }
    }
    head.copy(basis).multiply(sample).multiply(level);wake();
  }
  function motionUI(){
-   motion.setAttribute('aria-pressed',String(tracking));motion.querySelector('span').textContent=waiting?'Cancel':tracking?'Motion on':'Motion';
+   motion.setAttribute('aria-pressed',String(tracking));
+   motion.querySelector('span').textContent=waiting?'Cancel':tracking?'Motion on':'Motion off';
+   motion.setAttribute('aria-label',waiting?'Cancel motion request':'Phone motion');
  }
  function endMotion(){
    id++;clearTimeout(standby);clearTimeout(rotationTimer);removeEventListener('deviceorientation',track);
@@ -340,21 +332,32 @@ async function openSky(){
    rotating=waiting=tracking=relock=false;motionUI();reveal();wake();
  }
  motion.hidden=!mobile||!isSecureContext||!window.DeviceOrientationEvent;
- motion.onclick=async()=>{
-   if(tracking||waiting){endMotion();guide('Drag to look · Pinch to travel');return}
+ motionUI();
+ function manualView(){
+   manualOnly=true;
+   endMotion();
+   guide(manualHint);
+ }
+ async function startMotion(){
+   if(!active||waiting||tracking||motion.hidden)return;
    const O=window.DeviceOrientationEvent;
-   if(!isSecureContext||!O){guide('Motion needs a secure browser. Drag to look around.');return}
-   waiting=true;motionUI();const job=++id;
+   waiting=true;motionUI();
+   const job=++id;
+   // Keep touch interaction live even if a WebView never answers the prompt.
+   const fallback=()=>{if(active&&waiting&&job===id)manualView()};
+   standby=setTimeout(fallback,30000);
    try{
      const permission=typeof O.requestPermission==='function'?await O.requestPermission():'granted';
      if(job!==id||!active)return;
-     if(permission!=='granted')throw Error();
+     if(permission!=='granted'){fallback();return}
+     clearTimeout(standby);
+     standby=setTimeout(fallback,4600);
      addEventListener('deviceorientation',track);
-     standby=setTimeout(()=>{if(waiting){endMotion();guide('No motion signal. Drag to look around.')}},4600);
-   }catch{if(id===job){endMotion();guide('Motion is off. Drag to look around.')}}
- };
+   }catch{fallback()}
+ }
+ motion.onclick=()=>{if(waiting||tracking)manualView();else startMotion()};
  function look(x,y){
-   auto=false;yaw+=x;pitch=clamp(pitch+y,-Math.PI*.497,Math.PI*.497);wake();
+   yaw+=x;pitch=clamp(pitch+y,-Math.PI*.497,Math.PI*.497);wake();
  }
  function travel(step){
    forward.set(0,0,-1).applyQuaternion(camera.quaternion);
@@ -411,7 +414,10 @@ async function openSky(){
  addEventListener('pagehide',leave);
  D.documentElement.addEventListener('pointerleave',()=>aim.set(0,0));
  addEventListener('scroll',()=>{if(!active){measure();wake()}},{passive:true});
- still.addEventListener('change',()=>{if(still.matches)setDrift(false);wake()});
+ still.addEventListener('change',()=>{
+   if(still.matches&&(tracking||waiting))manualView();
+   wake();
+ });
  about.addEventListener('close',()=>{last=-1;wake()});
  new ResizeObserver(size).observe(canvas);new ResizeObserver(size).observe($('still'));
  size();

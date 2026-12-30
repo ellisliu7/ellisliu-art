@@ -18,6 +18,7 @@ body.wander main,body.wander header{pointer-events:none;opacity:0;transition-dur
 #move:active{cursor:grabbing}
 #edges{transition:opacity .45s;pointer-events:none;background:linear-gradient(#09090d49,transparent 18%,transparent 81%,#07070b61)}
 #visit.quiet #edges{opacity:0}
+#visit.quiet #move:focus{outline:0}
 #visit.quiet #move{cursor:none}
 #visit.quiet button{pointer-events:none}
 #visit button{gap:10px;text-shadow:0 1px 12px #000;pointer-events:auto;min-height:46px;min-width:44px}
@@ -29,9 +30,7 @@ body.wander main,body.wander header{pointer-events:none;opacity:0;transition-dur
 .actions{gap:24px}
 #guide{position:absolute;bottom:max(calc(3.6svh + 12px),calc(env(safe-area-inset-bottom) + 12px));width:100%;text-align:center;font-size:14px;color:#e2dcd4;text-shadow:0 0 12px #000;transition:opacity 1s}
 #guide.gone{opacity:0}
-#drift i{width:30px;height:30px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%}
-#drift i:before{content:"";margin-left:3px;border-left:8px solid currentColor;border-block:5px solid transparent}
-#drift[aria-pressed=true] i:before{margin:0;border-block:0;border-inline:2px solid currentColor;width:4px;height:10px}
+#homeView{margin-left:auto}
 #homeView svg{color:#f2d29e}
 @media(max-width:800px),(orientation:portrait){
  .lit figure{margin-bottom:42px}
