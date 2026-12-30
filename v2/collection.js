@@ -325,9 +325,9 @@ const resident=(()=>{
       if(Math.abs(dx)>3)facing=dx>0?-1:1
     }else{x=s.tx;y=s.ty;if(!s.busy)facing=base.side}
     if(s.mode&&acting)stop()
-    if(!acting)pose(s.mode==='sleep'?4:s.mode==='steal'?3:moving?[1,0,2,0][step]:s.mode==='flee'?7:0)
+    if(!acting)pose(s.pose??(s.mode==='sleep'?4:s.mode==='steal'?3:moving?[1,0,2,0][step]:s.mode==='flee'?7:0))
     const lift=moving&&step%2===0?2:0
-    walker.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-lift)+'px,0) scaleX('+facing+')'
+    walker.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-lift-s.lift)+'px,0) rotate('+s.tilt+'deg) scale('+facing+','+s.stretch+')'
     tricks.face(facing)
     if(moving||s.busy)frame=requestAnimationFrame(trail)
   }
@@ -352,7 +352,9 @@ const resident=(()=>{
     follow()
     tricks.move(e,point(),x,y,activeFollower())
   },{passive:true})
-  document.addEventListener('pointerdown',e=>{tricks.cancel();if(e.pointerType!=='mouse')forget()},{passive:true})
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){forget();return}tricks.pointerDown(e,point(),x,y,activeFollower())},true)
+  document.addEventListener('click',tricks.consumeClick,true)
+  wind.addEventListener('playing',()=>tricks.dance(point(),x,y,activeFollower()))
   document.addEventListener('keydown',e=>tricks.keys(e,point(),x,y,activeFollower()),true)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)forget()})
   document.documentElement.addEventListener('pointerleave',forget)
@@ -433,6 +435,7 @@ const resident=(()=>{
       note.showModal()
       return
     }
+    if(activeFollower()&&tricks.poke(point(),x,y,true)){stop();follow();return}
     const now=performance.now()
     taps=now-lastTap<1600?taps+1:1
     lastTap=now

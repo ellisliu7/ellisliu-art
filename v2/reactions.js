@@ -54,9 +54,9 @@ const archiveFX=(()=>{
    if(Math.abs(dx)>3)facing=dx>0?-1:1
   }else{x=s.tx;y=s.ty;if(!s.busy)facing=pointer.side}
   const step=Math.floor(time/(s.busy?80:125))%4
-  const pose=s.mode==='sleep'?4:s.mode==='steal'?3:moving?[1,0,2,0][step]:s.mode==='flee'?7:pointer.mail?3:0
+  const pose=s.pose??(s.mode==='sleep'?4:s.mode==='steal'?3:moving?[1,0,2,0][step]:s.mode==='flee'?7:pointer.mail?3:0)
   lim.style.backgroundPosition=(pose%3*50)+'% '+(Math.floor(pose/3)*50)+'%'
-  lim.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-(moving&&step%2===0?2:0))+'px,0) scaleX('+facing+')'
+  lim.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-(moving&&step%2===0?2:0)-s.lift)+'px,0) rotate('+s.tilt+'deg) scale('+facing+','+s.stretch+')'
   tricks.face(facing)
   if(moving||s.busy)frame=requestAnimationFrame(walk)
  }
@@ -76,7 +76,9 @@ const archiveFX=(()=>{
   wake();tricks.move(e,pointer,x,y,true)
  },{passive:true})
  document.addEventListener('keydown',e=>tricks.keys(e,pointer,x,y,allowed()),true)
- document.addEventListener('pointerdown',()=>tricks.cancel(),{passive:true})
+ document.addEventListener('pointerdown',e=>tricks.pointerDown(e,pointer,x,y,allowed()),true)
+ document.addEventListener('click',tricks.consumeClick,true)
+ wind.addEventListener('playing',()=>tricks.dance(pointer,x,y,allowed()))
  function forget(){pointer=null;hide()}
  document.documentElement.addEventListener('pointerleave',forget)
  window.addEventListener('blur',forget)
