@@ -178,5 +178,5 @@ export function hang({room,uniforms,sky,wake}){
    }
    return smooth(f*hero.rise,.07,.49);
  }
- return {load,show,pick,get source(){return nearest}};
+ return {load,show,pick,paintings:works.map(w=>w.p),get source(){return nearest}};
 }

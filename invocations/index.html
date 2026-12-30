@@ -10,7 +10,7 @@
   <link rel="icon" href="./shared/seal-192.png?v=vermilion1">
   <link rel="apple-touch-icon" href="./shared/seal-180.png?v=vermilion1">
   <link rel="stylesheet" href="./opening.css?v=weathered1">
-  <link rel="stylesheet" href="./dome.css?v=focus1">
+  <link rel="stylesheet" href="./dome.css?v=threads1">
 </head>
 <body>
   <canvas id="charcoal" aria-hidden="true"></canvas>
@@ -54,7 +54,18 @@
     </section>
   </main>
   <div id="visit" hidden role="dialog" aria-modal="true" aria-label="Explore the sky" aria-describedby="guide">
-<div id="move" tabindex="0" role="group" aria-label="Look around the sky. Tap a painting to center it. Arrow keys to turn. Enter centers the nearest painting. Plus and minus to travel. Escape to return."></div>
+<div id="move" tabindex="0" role="group" aria-label="Look around the sky. Tap a painting to center it. Follow the bright star to find another painting. Arrow keys to turn. Enter centers the nearest painting. Plus and minus to travel. Escape to return."></div>
+<svg id="starThread" aria-hidden="true" width="100%" height="100%">
+  <g id="filament">
+    <path d="M-100 20L-73 10L-60 17L-39 2L-17 6L0 0M-60 17L-48 32" fill="none" stroke="currentColor" stroke-width=".76" stroke-opacity=".48" vector-effect="non-scaling-stroke"/>
+    <circle cx="-100" cy="20" r=".85"/><circle cx="-73" cy="10" r="1.15"/>
+    <circle cx="-60" cy="17" r="1.5"/><circle cx="-48" cy="32" r=".9"/>
+    <circle cx="-39" cy="2" r="1.15"/><circle cx="-17" cy="6" r="1.45"/>
+  </g>
+</svg>
+<button type="button" id="trailStar" aria-label="Turn to an undiscovered painting" hidden>
+  <svg aria-hidden="true" viewBox="-14 -14 28 28"><path d="M0 -12Q.65 -1 9 0Q.75 1 0 12Q-.75 1 -9 0Q-.65 -1 0 -12Z"/><circle r="2"/></svg>
+</button>
 <div id="edges">
 <div id="topline">
 <button id="back"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Back to opening</button>
@@ -89,6 +100,6 @@
   <script defer src="./shared/lib/astronomy.browser.min.js"></script>
   <script defer src="./shared/sky-data.js"></script>
   <script defer src="./shared/sky.js"></script>
-  <script type="module" src="./dome.mjs?v=focus1"></script>
+  <script type="module" src="./dome.mjs?v=threads1"></script>
 </body>
 </html>

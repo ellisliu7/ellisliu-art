@@ -1,5 +1,6 @@
 // Public entrance and the new A4 room. No collector materials or commerce.
-import {hang} from './nine.mjs?v=focus1';
+import {hang} from './nine.mjs?v=threads1';
+import {constellation} from './constellation.mjs?v=threads1';
 import * as T from './shared/lib/three.module.min.js';
 import {vertex,pigment} from './shared/sphere.mjs?v=dec28a';
 import {A,R,clamp,smooth,horizon,ofDate,flowTime,PERIOD,canvas,still,distant,about,V,camera,uniforms,sunlight,fog} from './charcoal.mjs?v=dec28a';
@@ -51,6 +52,8 @@ async function openSky(){
    '\n#undef main\nvoid main(){paintEntry();gl_FragColor*=entryLight;}';
  const painting=panel(entryInk,{...u,entryLight:firstLight},true);
  const nine=hang({room,uniforms,sky:u,wake});
+ const star=$('trailStar');
+ const trail=constellation({paintings:nine.paintings,visit,pad,star,turn:face});
  // Load small derivatives after the first sky frame. The countdown does not wait for them.
  const preload=()=>{if(!lost)nine.load()};
  if('requestIdleCallback' in window)requestIdleCallback(preload,{timeout:2000});
@@ -238,6 +241,7 @@ async function openSky(){
      uniforms.uW.value[i+1].copy(p.position);
    }
    const change=nine.show({camera,t,f,short,dt,calm,scale,origin:painting.position});
+   if(active&&(!pointers.size||moved))trail.update(camera,w,h,ms,calm,f<.94||!!focusTurn);
    firstLight.value=1.-change;
    painting.visible=firstLight.value>.001;
    for(const {p} of ghosts){
@@ -294,7 +298,7 @@ async function openSky(){
  }
  function leave(){
    if(!active)return;
-   active=false;focusTurn=null;endMotion();pointers.clear();
+   active=false;trail.reset();focusTurn=null;endMotion();pointers.clear();
    yaw=pitch=0;goal.set(0,0,0);aim.set(0,0);
    visit.hidden=true;body.classList.remove('wander');clearTimeout(idle);
    document.querySelector('header').inert=false;document.querySelector('main').inert=false;
@@ -391,7 +395,11 @@ async function openSky(){
    pad.setPointerCapture(e.pointerId);if(pointers.size===1)moved=false;
    else moved=true;
  }
- pad.onpointerdown=e=>{if(e.button===0)startPoint(e,{x:e.clientX,y:e.clientY})};
+ // A drag starting on the star is still a normal drag. Capture on the pad
+ // so a slight movement of the phone cannot carry the star out from under a tap.
+ pad.onpointerdown=star.onpointerdown=e=>{
+   if(e.button===0)startPoint(e,{x:e.clientX,y:e.clientY,star:e.currentTarget===star});
+ };
  window.addEventListener('pointermove',e=>{
    if(!started||about.open||lost)return;
    if(!active&&amount===0&&e.pointerType==='mouse'&&!still.matches)aim.set(e.clientX/w*2-1,e.clientY/h*2-1);
@@ -414,8 +422,11 @@ async function openSky(){
  },{passive:true});
  function lift(e){
    if(press?.id===e.pointerId){press=null;if(e.type==='pointerup'&&!active)enter();return}
+   const start=pointers.get(e.pointerId);
    if(!pointers.delete(e.pointerId)||!active)return;
+   wake();
    if(!moved&&e.type==='pointerup'){
+     if(start.star){trail.follow();return}
      const rect=canvas.getBoundingClientRect();
      const point=nine.pick(camera,e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.height,e.pointerType==='mouse'?14:24);
      if(point)face(point);
