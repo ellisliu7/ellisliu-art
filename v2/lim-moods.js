@@ -5,15 +5,16 @@ function limMoods(host,wake){
  bubble.className='limThought';arrow.className='limStolenArrow'
  extra.append(bubble,arrow);host.append(extra)
  const demo=new URLSearchParams(location.search).get('lim')==='1'
- let borrowed=false,mode='',until=0,lastMotion=performance.now(),lastX=null,lastY=null,lastAt=0,dir=0,turns=0,turnTime=0,lastFlee=-Infinity,lastGrab=-Infinity,fleeX=0,fleeY=0,safe=false,side=1,idleTimer=0,anchorX=0,anchorY=0,started=0,pokes=0,lastPoke=-Infinity,suppressed=null,lastDance=-Infinity
+ let automaticDance=false,borrowed=false,mode='',until=0,lastMotion=performance.now(),lastX=null,lastY=null,lastAt=0,dir=0,turns=0,turnTime=0,lastFlee=-Infinity,lastGrab=-Infinity,fleeX=0,fleeY=0,safe=false,side=1,idleTimer=0,anchorX=0,anchorY=0,started=0,pokes=0,lastPoke=-Infinity,suppressed=null,lastDance=-Infinity
  const now=()=>performance.now()
+ const templePlaying=()=>selectedTrack==='temple'&&sound&&!wind.paused&&!wind.ended&&!document.hidden
  function release(){if(borrowed){document.documentElement.classList.remove('lim-borrowed-cursor');borrowed=false}}
  function paint(s){
   host.dataset.limMood=s
   bubble.textContent=s==='sleep'?'z z z':s==='flee'?'OI!':s==='steal'?'Special delivery.':s==='poke'?(pokes===1?'Excuse me?':'Personal space.') :s==='grumpy'?(pokes===3?'I AM ON BREAK.':'I am filing a complaint.'):s==='dance'?'♪ ♫':''
  }
  function reset(){
-  clearTimeout(idleTimer);mode='';until=0;lastMotion=now();lastX=lastY=null;dir=turns=0;safe=false;pokes=0;lastPoke=-Infinity;suppressed=null;release();paint('')
+  clearTimeout(idleTimer);automaticDance=false;mode='';until=0;lastMotion=now();lastX=lastY=null;dir=turns=0;safe=false;pokes=0;lastPoke=-Infinity;suppressed=null;release();paint('')
  }
  function idle(){
   clearTimeout(idleTimer);idleTimer=setTimeout(wake,4210)
@@ -21,9 +22,9 @@ function limMoods(host,wake){
  function start(which,point,x,y){
   const t=now()
   if(mode==='steal')release()
-  mode=which;started=t
+  mode=which;started=t;automaticDance=which==='dance'&&templePlaying()
   if(which==='poke'||which==='grumpy'||which==='dance'){
-   until=t+(which==='dance'?3450:which==='grumpy'?2500:1320)
+   until=t+(which==='dance'?(automaticDance?Infinity:3450):which==='grumpy'?2500:1320)
    anchorX=clamp(x,25,Math.max(25,innerWidth-94));anchorY=clamp(y,38,Math.max(38,innerHeight-76))
    lastMotion=t
   }
@@ -59,18 +60,26 @@ function limMoods(host,wake){
    dir=sign;turnTime=t
   }
   lastX=px;lastY=py;lastAt=t
-  if(mode==='poke'||mode==='grumpy'||mode==='dance')return
+  if(mode==='poke'||mode==='grumpy'||(mode==='dance'&&!automaticDance))return
   if(turns>=3&&t-lastGrab>12000&&mode!=='steal'){start('steal',point,x,y);return}
-  if(mode===''&&dist/Math.max(16,elapsed)>1.35&&t-lastFlee>3600&&Math.hypot(x+34-px,y+34-py)<135){start('flee',point,x,y)}
+  if((mode===''||automaticDance)&&dist/Math.max(16,elapsed)>1.35&&t-lastFlee>3600&&Math.hypot(x+34-px,y+34-py)<135){start('flee',point,x,y)}
  }
  function state(t,point,x,y){
-  if(mode&&mode!=='sleep'&&t>=until){mode='';release();paint('');lastMotion=t;idle()}
-  if(!mode&&t-lastMotion>4200){mode='sleep';paint(mode)}
+  const playing=templePlaying()
+  if(automaticDance&&!playing){
+   automaticDance=false;mode='';until=0;release();paint('');lastMotion=t;idle()
+  }
+  if(mode&&mode!=='sleep'&&t>=until){mode='';automaticDance=false;release();paint('');lastMotion=t;idle()}
+  // Dancing is Lim's default mood for the entire time Temple Circuit plays.
+  // Brief reactions (poke, grumpy, flee, steal) can interrupt it and then he resumes.
+  if(playing&&(!mode||mode==='sleep'||mode==='dance')){
+   if(!automaticDance){automaticDance=true;mode='dance';started=t;until=Infinity;paint('dance')}
+  }else if(!mode&&t-lastMotion>4200){mode='sleep';paint(mode)}
   side=point.side
   extra.style.transform='scaleX('+side+')'
   if(mode==='steal'&&safe){document.documentElement.classList.add('lim-borrowed-cursor');borrowed=true}
   else release()
-  const held=mode==='poke'||mode==='grumpy'||mode==='dance'
+  const held=mode==='poke'||mode==='grumpy'||(mode==='dance'&&!automaticDance)
   const fleeing=mode==='flee'||mode==='steal'
   const elapsed=t-started
   let pose=null,lift=0,tilt=0,stretch=1
@@ -79,11 +88,15 @@ function limMoods(host,wake){
    tilt=Math.sin(elapsed/70)*Math.max(0,1-elapsed/550)*(mode==='grumpy'?12:7)
    lift=Math.max(0,Math.sin(elapsed/90))*Math.max(0,1-elapsed/500)*5
   }else if(mode==='dance'){
-   const beat=typeof selectedTrack!=='undefined'&&selectedTrack==='offsignal'?600:750
-   const phase=elapsed/beat*Math.PI*2
-   pose=[1,5,2,0][Math.floor(elapsed/(beat/2))%4];lift=2+Math.abs(Math.sin(phase))*9;tilt=Math.sin(phase/2)*13;stretch=1+Math.sin(phase)*.07
+   const temple=templePlaying(),beat=temple?60000/118:750
+   // Audio clock locks the animation to the actual kick grid, even after seeking or buffering.
+   const beatTime=temple?(wind.currentTime-.42)*1000:elapsed
+   const phase=beatTime/beat*Math.PI*2
+   pose=[1,5,2,0][((Math.floor(beatTime/(beat/2))%4)+4)%4];
+   const gentle=motion.matches
+   lift=2+Math.max(0,Math.sin(phase))*(gentle?3:19);tilt=Math.sin(phase/2)*(gentle?3:17);stretch=1+Math.sin(phase)*(gentle?.025:.12)
   }
-  return {mode,tx:fleeing?fleeX:held?anchorX:mode==='sleep'?x:point.x,ty:fleeing?fleeY:held?anchorY:mode==='sleep'?y:point.y,busy:fleeing||held,pose,lift,tilt,stretch}
+  return {mode,tx:fleeing?fleeX:held?anchorX:mode==='sleep'?x:point.x,ty:fleeing?fleeY:held?anchorY:mode==='sleep'?y:point.y,busy:fleeing||held||mode==='dance',pose,lift,tilt,stretch}
  }
  function face(sign){extra.style.transform='scaleX('+sign+')'}
  function poke(point,x,y,active){

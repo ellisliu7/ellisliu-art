@@ -164,9 +164,15 @@ document.addEventListener('click',e=>{
  }
 })
 const wind=el('wind')
-const tracks={anamnesis:{name:'ANAMNESIS',file:'/v2/anamnesis.mp3',volume:.42},offsignal:{name:'OFF SIGNAL',file:'/v2/off-signal-dub.mp3',volume:.73}}
-let selectedTrack='anamnesis'
-try{const saved=localStorage.getItem('ellis-soundtrack');if(tracks[saved])selectedTrack=saved}catch{}
+const tracks={anamnesis:{name:'ANAMNESIS',file:'/v2/anamnesis.mp3',volume:.42},temple:{name:'TEMPLE CIRCUIT',file:'/v2/temple-circuit.mp3',volume:.36,bpm:118}}
+let selectedTrack='temple'
+try{
+ const saved=localStorage.getItem('ellis-soundtrack')
+ if(saved==='offsignal'){localStorage.setItem('ellis-soundtrack','temple')}
+ else if(Object.hasOwn(tracks,saved))selectedTrack=saved
+}catch{}
+const requestedTrack=new URLSearchParams(location.search).get('track')
+if(Object.hasOwn(tracks,requestedTrack))selectedTrack=requestedTrack
 const trackPicker=el('track')
 trackPicker.value=selectedTrack
 wind.src=tracks[selectedTrack].file
