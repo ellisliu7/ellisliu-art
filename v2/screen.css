@@ -183,11 +183,8 @@ header{z-index:20}
 .limStolenArrow:after{inset:2px;background:#fff8e9}
 [data-lim-mood="steal"]>.limExtras>.limStolenArrow{display:block}
 html.lim-borrowed-cursor,html.lim-borrowed-cursor *{cursor:none!important}
-#track{background:transparent;border:0;color:inherit;font:10px/1.2 'Courier New',monospace;max-width:118px;padding:5px 2px;cursor:pointer;letter-spacing:0;min-height:38px}
-#track option{background:#181411;color:#f6e7d4}
-#track:focus-visible{outline:1px solid currentColor}
-@media(max-width:720px){#track{font-size:9px;max-width:86px;padding:4px 0}header{gap:1.3vw}}
-@media(max-width:370px){#track{max-width:68px;font-size:8px}#home span{font-size:.65rem}}
+@media(max-width:720px){header{gap:1.3vw}}
+@media(max-width:370px){#home span{font-size:.65rem}}
 @media(prefers-reduced-motion:reduce){.limThought{animation:none!important}}
 
 /* Brief personality reactions, separate from section navigation. */

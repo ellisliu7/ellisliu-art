@@ -164,25 +164,15 @@ document.addEventListener('click',e=>{
  }
 })
 const wind=el('wind')
-const tracks={anamnesis:{name:'ANAMNESIS',file:'/v2/anamnesis.mp3',volume:.42},temple:{name:'TEMPLE CIRCUIT',file:'/v2/temple-circuit.mp3',volume:.36,bpm:118}}
-let selectedTrack='temple'
-try{
- const saved=localStorage.getItem('ellis-soundtrack')
- if(saved==='offsignal'){localStorage.setItem('ellis-soundtrack','temple')}
- else if(Object.hasOwn(tracks,saved))selectedTrack=saved
-}catch{}
-const requestedTrack=new URLSearchParams(location.search).get('track')
-if(Object.hasOwn(tracks,requestedTrack))selectedTrack=requestedTrack
-const trackPicker=el('track')
-trackPicker.value=selectedTrack
-wind.src=tracks[selectedTrack].file
+const soundtrack={name:'TEMPLE CIRCUIT',volume:.36}
+try{localStorage.removeItem('ellis-soundtrack')}catch{}
 let sound=false, audioRequest=0, filmSound=false
 function syncSoundUI(message){
  el('immersiveSound').textContent=message||(sound?'Sound on':'Sound off')
  el('immersiveSound').setAttribute('aria-pressed',String(sound))
  el('soundLabel').textContent=message||(sound?'Sound on':'Sound off')
  el('sound').setAttribute('aria-pressed',String(sound))
- el('sound').setAttribute('aria-label',message||((sound?'Mute':'Play')+' '+tracks[selectedTrack].name))
+ el('sound').setAttribute('aria-label',message||((sound?'Mute':'Play')+' '+soundtrack.name))
 }
 function muteSound(){
  archiveFX.stop();audioRequest++;wind.pause();sound=false;syncSoundUI()
@@ -190,7 +180,7 @@ function muteSound(){
 async function playSound(){
  archiveFX.enable()
  const request=++audioRequest
- wind.volume=tracks[selectedTrack].volume
+ wind.volume=soundtrack.volume
  sound=true
  syncSoundUI()
  if(document.hidden||filmSound)return
@@ -203,13 +193,6 @@ async function playSound(){
 }
 syncSoundUI()
 el('sound').onclick=()=>sound?muteSound():playSound()
-trackPicker.addEventListener('change',()=>{
- if(!tracks[trackPicker.value])return
- selectedTrack=trackPicker.value
- try{localStorage.setItem('ellis-soundtrack',selectedTrack)}catch{}
- archiveFX.stop();audioRequest++;wind.pause();wind.src=tracks[selectedTrack].file
- syncSoundUI();if(sound)playSound()
-})
 function syncBackgroundSound(){
  if(!sound||document.hidden||filmSound){archiveFX.stop();wind.pause();return}
  if(wind.paused)wind.play().catch(()=>{})

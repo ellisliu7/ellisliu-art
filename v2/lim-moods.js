@@ -7,7 +7,7 @@ function limMoods(host,wake){
  const demo=new URLSearchParams(location.search).get('lim')==='1'
  let automaticDance=false,borrowed=false,mode='',until=0,lastMotion=performance.now(),lastX=null,lastY=null,lastAt=0,dir=0,turns=0,turnTime=0,lastFlee=-Infinity,lastGrab=-Infinity,fleeX=0,fleeY=0,safe=false,side=1,idleTimer=0,anchorX=0,anchorY=0,started=0,pokes=0,lastPoke=-Infinity,suppressed=null,lastDance=-Infinity
  const now=()=>performance.now()
- const templePlaying=()=>selectedTrack==='temple'&&sound&&!wind.paused&&!wind.ended&&!document.hidden
+ const templePlaying=()=>sound&&!wind.paused&&!wind.ended&&!document.hidden
  function release(){if(borrowed){document.documentElement.classList.remove('lim-borrowed-cursor');borrowed=false}}
  function paint(s){
   host.dataset.limMood=s

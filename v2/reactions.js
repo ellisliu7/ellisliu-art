@@ -36,7 +36,7 @@ const archiveFX=(()=>{
  let pointer=null,x=0,y=0,frame=0,previous=0,facing=1
  const tricks=limMoods(lim,wake)
  const demo=new URLSearchParams(location.search).get('lim')==='1'
- const templeActive=()=>selectedTrack==='temple'&&sound&&!wind.paused&&!wind.ended
+ const templeActive=()=>sound&&!wind.paused&&!wind.ended
  // A touch device, keyboard start, or cursor leaving the page gets a safe
  // little dance spot near the bottom-right, away from the control bar.
  const danceSpot=()=>{
@@ -95,7 +95,7 @@ const archiveFX=(()=>{
  document.addEventListener('click',tricks.consumeClick,true)
  // Wake independently of mouse movement. The state machine handles the
  // continuously beat-synced dance, even if playing began while Lim was hidden.
- wind.addEventListener('playing',()=>{wake();if(selectedTrack!=='temple')tricks.dance(point(),x,y,allowed())})
+ wind.addEventListener('playing',wake)
  wind.addEventListener('pause',wake)
  wind.addEventListener('ended',wake)
  wind.addEventListener('timeupdate',()=>{if(templeActive()&&!frame)wake()})
