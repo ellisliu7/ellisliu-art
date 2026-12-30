@@ -299,9 +299,11 @@ const resident=(()=>{
   let taps=0,lastTap=0,timers=[],letter=false,lastX=0,lastTime=0,direction=0,turns=0
   // Leave deliveries on the shelf. The bird itself never steals a click.
   let mouse=null,frame=0,x=0,y=0,previous=0,facing=1,nap=0,acting=false
+  const tricks=limMoods(walker,follow)
   function dock(){
     cancelAnimationFrame(frame)
     frame=0
+    tricks.reset()
     perch.classList.remove('following')
     walker.style.transform=''
     if(!acting)pose(0)
@@ -309,29 +311,33 @@ const resident=(()=>{
   function trail(time){
     frame=0
     if(!mouse||!shelf.open||motion.matches||note.open||gallery.open||playing&&!playing.paused)return dock()
-    const side=mouse.x<85?1:-1
-    const tx=clamp(mouse.x+side*46-32,0,innerWidth-64)
-    const ty=clamp(mouse.y+(mouse.y>innerHeight-80?-74:10),0,innerHeight-64)
+    const base=point()
     if(!perch.classList.contains('following')){
-      perch.classList.add('following')
-      x=tx;y=ty
+      perch.classList.add('following');x=base.x;y=base.y
     }
-    const dt=clamp(time-previous,1,50)
-    previous=time
-    const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy)
-    const moving=d>1.5,step=Math.floor(time/125)%4
+    const dt=clamp(time-previous,1,50);previous=time
+    const s=tricks.state(time,base,x,y)
+    const dx=s.tx-x,dy=s.ty-y,d=Math.hypot(dx,dy)
+    const moving=d>1.5,step=Math.floor(time/(s.busy?80:125))%4
     if(moving){
-      const fraction=Math.min(1-Math.exp(-dt/95),dt*1.55/d)
+      const fraction=Math.min(1-Math.exp(-dt/(s.busy?60:95)),dt*(s.busy?2.4:1.55)/d)
       x+=dx*fraction;y+=dy*fraction
-      if(Math.abs(dx)>8)facing=dx>0?-1:1
-      frame=requestAnimationFrame(trail)
-    }else{
-      x=tx;y=ty;facing=side
-    }
-    if(!acting)pose(moving?[1,0,2,0][step]:0)
+      if(Math.abs(dx)>3)facing=dx>0?-1:1
+    }else{x=s.tx;y=s.ty;if(!s.busy)facing=base.side}
+    if(s.mode&&acting)stop()
+    if(!acting)pose(s.mode==='sleep'?4:s.mode==='steal'?3:moving?[1,0,2,0][step]:s.mode==='flee'?7:0)
     const lift=moving&&step%2===0?2:0
     walker.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-lift)+'px,0) scaleX('+facing+')'
+    tricks.face(facing)
+    if(moving||s.busy)frame=requestAnimationFrame(trail)
   }
+  function point(){
+    if(!mouse)return null
+    const side=mouse.x<85?1:-1
+    return {x:clamp(mouse.x+side*46-32,0,innerWidth-64),y:clamp(mouse.y+(mouse.y>innerHeight-80?-74:10),0,innerHeight-64),cx:mouse.x,cy:mouse.y,side}
+  }
+  function activeFollower(){return mouse&&shelf.open&&!motion.matches&&!note.open&&!gallery.open&&!(playing&&!playing.paused)}
+
   function follow(){
     if(mouse&&shelf.open&&!frame&&!motion.matches){
       previous=performance.now()
@@ -344,9 +350,11 @@ const resident=(()=>{
     mouse={x:e.clientX,y:e.clientY}
     if(!shelf.open||note.open||gallery.open||motion.matches)return
     follow()
-    if(!acting&&!playing)snooze()
+    tricks.move(e,point(),x,y,activeFollower())
   },{passive:true})
-  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')forget()},{passive:true})
+  document.addEventListener('pointerdown',e=>{tricks.cancel();if(e.pointerType!=='mouse')forget()},{passive:true})
+  document.addEventListener('keydown',e=>tricks.keys(e,point(),x,y,activeFollower()),true)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)forget()})
   document.documentElement.addEventListener('pointerleave',forget)
   window.addEventListener('blur',forget)
   gallery.addEventListener('close',follow)
@@ -359,7 +367,7 @@ const resident=(()=>{
   })
   function snooze(){
     clearTimeout(nap)
-    nap=setTimeout(()=>pose(4),section==='Films'?6500:13500)
+    nap=setTimeout(follow,4300)
   }
   function position(){
     if(!shelf.open)return
@@ -430,18 +438,6 @@ const resident=(()=>{
     lastTap=now
     act(taps===1?5:taps===2?7:8,['none','rotate(9deg)','rotate(-8deg)','none'],taps<3?620:2200)
   }
-  shelf.addEventListener('pointermove',e=>{
-    if(motion.matches||e.pointerType!=='mouse'||playing||note.open)return
-    const dx=e.clientX-lastX
-    if(Math.abs(dx)<42)return
-    if(e.timeStamp-lastTime>280)turns=0
-    else if(Math.sign(dx)!==direction)turns++
-    lastTime=e.timeStamp;direction=Math.sign(dx);lastX=e.clientX
-    if(turns>=4){
-      turns=0
-      act(6,['none','rotate(-18deg)','rotate(12deg)','rotate(-7deg)','none'],1400)
-    }
-  },{passive:true})
   // Keep the audience quiet during playback.
   display.addEventListener('play',()=>{dock();stop();pose(0)},true)
   display.addEventListener('pause',follow,true)

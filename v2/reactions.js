@@ -28,15 +28,15 @@ const archiveFX=(()=>{
  return {enable,stop,cue}
 })()
 
-// The postman is a companion, never a replacement for the native pointer.
+// Homepage follower. Portraits and the dragon world retain their own space.
 ;(()=>{
  const lim=document.createElement('span')
  lim.id='postman';lim.hidden=true;lim.setAttribute('aria-hidden','true')
  document.body.append(lim)
- let pointer=null,x=0,y=0,frame=0,previous=0,rest=0,facing=1,arrived=0
+ let pointer=null,x=0,y=0,frame=0,previous=0,facing=1
+ const tricks=limMoods(lim,wake)
  function hide(){
-  cancelAnimationFrame(frame);clearTimeout(rest)
-  frame=0;lim.hidden=true;arrived=0
+  cancelAnimationFrame(frame);frame=0;lim.hidden=true;tricks.reset()
  }
  function allowed(){
   return pointer&&!inside&&!changing&&!motion.matches&&!document.hidden&&
@@ -45,43 +45,38 @@ const archiveFX=(()=>{
  function walk(time){
   frame=0
   if(!allowed())return hide()
-  const dt=Math.min(50,Math.max(1,time-previous))
-  previous=time
-  const dx=pointer.x-x,dy=pointer.y-y,d=Math.hypot(dx,dy)
-  const moving=d>1.5
+  const dt=Math.min(50,Math.max(1,time-previous));previous=time
+  const s=tricks.state(time,pointer,x,y)
+  const dx=s.tx-x,dy=s.ty-y,d=Math.hypot(dx,dy),moving=d>1.5
   if(moving){
-   const fraction=Math.min(1-Math.exp(-dt/95),dt*1.55/d)
+   const fraction=Math.min(1-Math.exp(-dt/(s.busy?60:95)),dt*(s.busy?2.4:1.55)/d)
    x+=dx*fraction;y+=dy*fraction
-   if(Math.abs(dx)>8)facing=dx>0?-1:1
-   arrived=0
-  }else{
-   x=pointer.x;y=pointer.y
-   if(!arrived)arrived=time
-  }
-  const step=Math.floor(time/125)%4
-  const pose=moving?[1,0,2,0][step]:pointer.mail?3:time-arrived>=6000?4:0
-  if(!moving)facing=pointer.side
+   if(Math.abs(dx)>3)facing=dx>0?-1:1
+  }else{x=s.tx;y=s.ty;if(!s.busy)facing=pointer.side}
+  const step=Math.floor(time/(s.busy?80:125))%4
+  const pose=s.mode==='sleep'?4:s.mode==='steal'?3:moving?[1,0,2,0][step]:s.mode==='flee'?7:pointer.mail?3:0
   lim.style.backgroundPosition=(pose%3*50)+'% '+(Math.floor(pose/3)*50)+'%'
   lim.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-(moving&&step%2===0?2:0))+'px,0) scaleX('+facing+')'
-  if(moving)frame=requestAnimationFrame(walk)
-  else if(pose===0)rest=setTimeout(wake,Math.max(10,6010-(time-arrived)))
+  tricks.face(facing)
+  if(moving||s.busy)frame=requestAnimationFrame(walk)
  }
  function wake(){
   if(!allowed())return hide()
   if(frame)return
-  clearTimeout(rest)
   if(lim.hidden){x=pointer.x;y=pointer.y;lim.hidden=false}
-  previous=performance.now()
-  frame=requestAnimationFrame(walk)
+  previous=performance.now();frame=requestAnimationFrame(walk)
  }
  document.addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse'){pointer=null;hide();return}
   const side=e.clientX<80?1:-1
   pointer={x:clamp(e.clientX+side*46-34,0,innerWidth-68),
    y:clamp(e.clientY+(e.clientY>innerHeight-83?-76:10),0,innerHeight-68),
-   side,mail:!!e.target.closest('[data-open="Contact"]')}
-  arrived=0;wake()
+   cx:e.clientX,cy:e.clientY,side,mail:!!e.target.closest('[data-open="Contact"]')}
+  if(!allowed())return hide()
+  wake();tricks.move(e,pointer,x,y,true)
  },{passive:true})
+ document.addEventListener('keydown',e=>tricks.keys(e,pointer,x,y,allowed()),true)
+ document.addEventListener('pointerdown',()=>tricks.cancel(),{passive:true})
  function forget(){pointer=null;hide()}
  document.documentElement.addEventListener('pointerleave',forget)
  window.addEventListener('blur',forget)

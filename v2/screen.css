@@ -171,3 +171,21 @@ header{z-index:20}
 .addresses a{font-size:.88rem;border:0;width:auto;text-decoration:underline;text-underline-offset:3px}
 .receipt h3{font-size:1.12rem;margin:0 0 12px}
 @media(max-width:480px){.letter{padding:12px 15px 4px}.postage{width:52px;height:52px}.addresses a:first-child{width:100%}.addresses{justify-content:start;gap:0 22px}.addresses a{padding:8px 0}}
+
+/* Lim's reactions work in the archive's existing viewer and on the cover. */
+.limExtras{position:absolute;inset:0;pointer-events:none;display:block}
+.limThought{position:absolute;bottom:88%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#f4e9d9;background:#171310ed;border:1px solid #e6c2a47a;border-radius:5px;padding:3px 7px;font:11px/1.4 'Courier New',monospace;letter-spacing:.01em;box-shadow:0 2px 7px #0008;display:none;text-transform:none}
+[data-lim-mood="sleep"]>.limExtras>.limThought,[data-lim-mood="flee"]>.limExtras>.limThought,[data-lim-mood="steal"]>.limExtras>.limThought{display:block}
+[data-lim-mood="sleep"]>.limExtras>.limThought{animation:limDrift 2.1s ease-in-out infinite;color:#e7d3af}
+@keyframes limDrift{50%{transform:translate(-50%,-4px);opacity:.7}}
+.limStolenArrow{display:none;position:absolute;left:44%;top:50%;width:25px;height:25px;filter:drop-shadow(1px 2px 1px #000);transform:rotate(26deg)}
+.limStolenArrow:before,.limStolenArrow:after{content:'';position:absolute;inset:0;clip-path:polygon(6% 0,95% 60%,56% 65%,73% 93%,54% 100%,38% 70%,13% 95%);background:#1c1512}
+.limStolenArrow:after{inset:2px;background:#fff8e9}
+[data-lim-mood="steal"]>.limExtras>.limStolenArrow{display:block}
+html.lim-borrowed-cursor,html.lim-borrowed-cursor *{cursor:none!important}
+#track{background:transparent;border:0;color:inherit;font:10px/1.2 'Courier New',monospace;max-width:105px;padding:5px 2px;cursor:pointer;letter-spacing:0;min-height:38px}
+#track option{background:#181411;color:#f6e7d4}
+#track:focus-visible{outline:1px solid currentColor}
+@media(max-width:720px){#track{font-size:9px;max-width:78px;padding:4px 0}header{gap:1.3vw}}
+@media(max-width:370px){#track{max-width:62px;font-size:8px}#home span{font-size:.65rem}}
+@media(prefers-reduced-motion:reduce){.limThought{animation:none!important}}
