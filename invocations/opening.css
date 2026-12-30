@@ -39,10 +39,34 @@ figure{position:absolute;inset:0 auto 0 0;width:56%;pointer-events:none;display:
 section{grid-column:2;width:min(37vw,590px);justify-self:start;position:relative}
 #type{position:relative;pointer-events:none}
 h1{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7%;font:300 min(3.7vw,60px)/1 News,serif;letter-spacing:.09em;color:#fff6dd}
-#name{position:relative;display:block}
-#name::before{content:"";position:absolute;inset:-93% -19%;opacity:.92;background:radial-gradient(ellipse at 46% 50%,#fcb35e21,transparent 67%);transform:translate(var(--sx,0px),var(--sy,0px))}
-.mark{position:relative;display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 .65px #ffe29cab) drop-shadow(0 0 3px #ffca6966) drop-shadow(0 0 14px #ffae4659)}
-.glints{transform:translate(var(--gx,0px),var(--gy,0px));opacity:.74}
+/* The silhouette, worn places and isolated grains are all fixed on the same
+   transparent plate. The warm air behind them drifts a little more slowly. */
+#name{position:relative;display:block;aspect-ratio:652/105}
+#name::before{content:"";position:absolute;inset:-88% -15%;opacity:.91;background:
+ radial-gradient(ellipse at 55% 52%,#ffc57623,transparent 64%),
+ radial-gradient(ellipse at 21% 59%,#ffbd6510,transparent 42%);
+ transform:translate(var(--sx,0px),var(--sy,0px))}
+#name .mark{
+ position:absolute;display:block;max-width:none;width:104.295%;height:auto;left:-2.147%;top:-13.333%;
+ filter:drop-shadow(0 0 .6px #ffe29cb0) drop-shadow(0 0 3px #ffcc7c59) drop-shadow(0 0 13px #f7ad4955);
+}
+#name .glints{position:absolute;inset:0;transform:translate(var(--gx,0px),var(--gy,0px))}
+#name .glints i{position:absolute;width:4.4%;aspect-ratio:1;border-radius:50%;
+ transform:translate(-50%,-50%);background:radial-gradient(closest-side,#ffffef 0%,#ffedaabb 9%,#ffd08752 28%,#ffbe6500 100%);opacity:.56}
+@media(prefers-reduced-motion:no-preference){
+ #name{animation:lift 12s ease-in-out infinite alternate}
+ #name .glints i{animation:catch 8.7s ease-in-out infinite}
+ #name .glints i:nth-child(2){animation-delay:-6.5s}
+ #name .glints i:nth-child(3){animation-delay:-4.5s}
+ #name .glints i:nth-child(4){animation-delay:-2.1s}
+ .wander #name,.wander #name .glints i{animation-play-state:paused}
+}
+@keyframes lift{
+ 0%{transform:translate3d(-.13%,3.7%,0) rotate(.16deg)}
+ 53%{transform:translate3d(.18%,-1.6%,0) rotate(-.08deg)}
+ 100%{transform:translate3d(.04%,-4.3%,0) rotate(-.17deg)}
+}
+@keyframes catch{0%,56%,100%{opacity:.12} 76%{opacity:.87}}
 #work{writing-mode:vertical-rl;letter-spacing:.14em;font:480 clamp(13px,1.05vw,22px)/1.2 DM,sans-serif;text-transform:uppercase;color:#fff1cd;text-shadow:0 0 9px #ffca6059,0 0 18px #ffb45230}
 #work span{font:400 .96em/1 Geist,monospace;margin-bottom:.7em;color:#eecda0}
 .line{font:360 clamp(15px,1.12vw,21px)/1.4 Geist,monospace;letter-spacing:-.033em;color:#e2dccc;margin-top:clamp(22px,4.6svh,60px)}
