@@ -284,7 +284,8 @@ function followWork([label,name,index]) {
   readSelection()
 }
 function readSelection() {
-  const hash = location.hash
+  const hash = location.hash==='#collection' ? works[0].route :
+    location.hash==='#worlds' ? sections.Worlds[0].route : location.hash
   if (hash && !hash.startsWith('#/')) return
   const expanded = hash.endsWith('/view')
   const base = hash.replace(/\/view$/,'')
@@ -292,6 +293,7 @@ function readSelection() {
   changingRoute = true
   try {
     if (sharePanel.open) sharePanel.close()
+    if (workLetter.open) workLetter.close()
     if (gallery.open) {
       gallery.close()
       endImmersion()
@@ -353,4 +355,25 @@ el('copyLink').onclick = async ()=>{
 }
 el('closeShare').onclick = ()=>sharePanel.close()
 sharePanel.onclose = scheduleImmersion
+
+const workLetter = el('workLetter')
+const letterDrafts = new Map()
+function openWorkLetter() {
+  const {hash,title} = selectionLink()
+  const body = workLetter.querySelector('.inside')
+  if (!letterDrafts.has(hash)) {
+    const content = document.createElement('div')
+    content.innerHTML = postcard
+    mountLetter(content)
+    content.querySelector('textarea').defaultValue = 'I’d like to know more about '+title+'.'
+    const email = content.querySelector('a[href^="mailto:"]')
+    email.href += '?subject='+encodeURIComponent('Enquiry · '+title)
+    letterDrafts.set(hash,content)
+  }
+  body.replaceChildren(letterDrafts.get(hash))
+  if (playing) playing.pause()
+  workLetter.showModal()
+  body.scrollTop = 0
+}
+workLetter.querySelector('.bar button').onclick=()=>workLetter.close()
 if (location.hash) readSelection()

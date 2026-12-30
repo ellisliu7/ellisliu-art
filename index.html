@@ -2,14 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>
-function openLegacySection(){
- if (['#collection','#worlds'].includes(location.hash))
-  location.replace('/catalogue.html'+location.search+location.hash)
-}
-openLegacySection()
-window.addEventListener('hashchange',openLegacySection)
-</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ellis Liu</title>
 <link rel="icon" id="tabSeal" type="image/png" href="/seal-cinnabar.png" sizes="64x64">
@@ -21,7 +13,7 @@ window.addEventListener('hashchange',openLegacySection)
 <link rel="stylesheet" href="/v2/screen.css?v=temple-only-1">
 <link rel="stylesheet" href="/v2/collection.css?v=inline-films-1">
 <link rel="stylesheet" href="/v2/living-gold.css?v=1">
-<link rel="stylesheet" href="/v2/gallery.css?v=1">
+<link rel="stylesheet" href="/v2/gallery.css?v=archive-links-1">
 </head>
 <body>
 <style>
@@ -177,7 +169,11 @@ window.addEventListener('hashchange',openLegacySection)
 <div class="bar"><span>Immersive View</span><button id="immersiveSound" aria-pressed="false">Sound off</button><button class="shareWork" aria-label="Share this selection" title="Share link"><svg width="21" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v12h16V10h-3"/></svg></button><button id="closeGallery">Close ×</button></div>
 <button id="photo" aria-label="Toggle viewing controls"><img alt="" id="work"><span id="loadStatus" role="status"></span></button>
 <div id="caption"><h2 id="name"></h2><div id="info"></div></div>
-<nav><button id="prev">Prev</button><span id="number"></span><button id="next">Next</button><button id="zoom">Zoom +</button><a target="_blank" rel="noopener" href="/catalogue.html#collection">Catalogue</a></nav>
+<nav><button id="prev">Prev</button><span id="number"></span><button id="next">Next</button><button id="zoom">Zoom +</button></nav>
+</dialog>
+<dialog id="workLetter" class="win" data-name="Contact" aria-label="Artwork enquiry">
+  <div class="bar">Artwork enquiry<button type="button" aria-label="Close enquiry">×</button></div>
+  <div class="inside"></div>
 </dialog>
 <dialog id="shareLink" aria-labelledby="linkTitle">
   <div class="bar"><span>Share link</span><button id="closeShare">Close ×</button></div>
@@ -187,6 +183,6 @@ window.addEventListener('hashchange',openLegacySection)
   <button id="copyLink">Copy link</button><span role="status" id="copyStatus"></span>
 </dialog>
 <audio id="wind" loop preload="none" src="/v2/temple-circuit.mp3"></audio>
-<script src="/v2/lim-moods.js?v=temple-only-1"></script><script src="/v2/flight.js?v=lim-walk-1"></script><script src="/v2/living-gold.js?v=immersive-1"></script><script src="/v2/site.js?v=temple-only-1"></script><script src="/v2/collection.js?v=immersive-1"></script>
-<script src="/v2/reactions.js?v=temple-only-1"></script><script src="/v2/gallery.js?v=1"></script></body></html>
+<script src="/v2/lim-moods.js?v=temple-only-1"></script><script src="/v2/flight.js?v=lim-walk-1"></script><script src="/v2/living-gold.js?v=immersive-1"></script><script src="/v2/site.js?v=archive-links-1"></script><script src="/v2/collection.js?v=archive-links-1"></script>
+<script src="/v2/reactions.js?v=temple-only-1"></script><script src="/v2/gallery.js?v=archive-links-1"></script></body></html>
 

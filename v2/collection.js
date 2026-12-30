@@ -278,8 +278,9 @@ function openCollection(name,index=0){
     if(item.file==='scarlet.jpg')row.classList.add('digital-start')
     row.append(thumb,title)
   })
-  const extra=name==='Films'?['YouTube','https://youtube.com/@ancienttemenos']:name==='Artworks'?['Catalogue','/catalogue.html#collection']:null
-  el('browse').querySelector('a')?.remove()
+  const extra=name==='Films'?['YouTube','https://youtube.com/@ancienttemenos']:null
+  el('browse').querySelector('a, .askWork')?.remove()
+  if(name==='Artworks')control(el('browse'),'Enquire',openWorkLetter).className='askWork'
   if(extra)control(el('browse'),extra[0],null,extra[1])
   choices.scrollTo(0,0)
   selectItem(index)

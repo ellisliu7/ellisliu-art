@@ -72,9 +72,24 @@ function mountLetter(win){
  }
 }
 
+const artistRecord=`
+<details class="artistRecord">
+ <summary>A Brief History</summary>
+ <dl>
+  <dt>2026</dt><dd>Ancient Temenos<small>Ongoing immersive web artwork</small></dd>
+  <dt>2025</dt><dd>Mirrors &amp; Portals<small>Solo exhibition, WASUKA Gallery, Singapore</small></dd>
+  <dd>Colours of Our Youth<small>Charity exhibition supporting St. Andrew’s Autism Centre, Singapore</small></dd>
+  <dd>Quarantine Residency<small>Lazaretto Island, Menorca</small></dd>
+  <dt>2024</dt><dd>Group exhibition<small>WASUKA Gallery, Singapore</small></dd>
+  <dt>2023</dt><dd>RE:PLAY<small>SCAPE Youth Park, Singapore</small></dd>
+  <dd>Avaissance Artist-in-Residence</dd>
+  <dd>People’s Choice Award<small>PleinAir Salon Art Competition</small></dd>
+  <dt>Training</dt><dd>Barcelona Academy of Art<small>Classical realism, Bargue method</small></dd>
+ </dl>
+</details>`
 const pages={
 Index:'<a href="/invocations/">INVOCATIONS</a>'+Object.keys(icons).map(btn).join('')+'<button data-action="toggle">Switch between cover and desktop</button>',
-Ellis:'<h2>Ellis Liu</h2><p>Artist and worldbuilder. I draw in graphite and gold, paint in oils and build worlds you can wander through.</p>'+link('/about/','About the artist')+btn('Contact'),
+Ellis:'<h2>Ellis Liu</h2><p class="artistLine"><em>Currently investigating existence.</em></p>'+artistRecord+'<button data-open="Contact">Write to Ellis</button>',
 Contact:postcard,
 'GODDESS.EXE':'<img src="../dragon.png" alt="A coiled chrome dragon" style="width:100%"><p>Enlightenment not found.</p>'+btn('Try again'),
 'Try again':'<p>Still looking. Go outside for a moment.</p>'+btn('Worlds'),
@@ -119,6 +134,7 @@ function show(t){
   win.innerHTML='<div class="bar">'+t+'<button aria-label="Close">×</button></div><div class="inside">'+pages[t]+'</div>'
   el('windows').append(win)
   if(t==='Contact')mountLetter(win)
+  if(t==='Ellis')win.querySelector('details').ontoggle=()=>place(win,win.offsetLeft,win.offsetTop)
   if(t==='Ink memory'&&trace){
    const svg=el('glyphCanvas')
    const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))
@@ -212,7 +228,7 @@ function view(step){
  el('name').textContent=title;el('info').textContent=meta;el('number').textContent=(current+1)+' / '+works.length
  pic.alt=title+' by Ellis Liu'
  pic.onload=()=>{pic.style.opacity=1;el('loadStatus').textContent='';el('zoom').disabled=!!fullPlayer}
- pic.onerror=()=>{el('loadStatus').textContent='This image is unavailable here. Open Catalogue to view the original.';el('zoom').disabled=true}
+ pic.onerror=()=>{el('loadStatus').textContent='This artwork couldn’t load. Please try again.';el('zoom').disabled=true}
  pic.className=shape||'';pic.src=img
  configureFullView(works[current])
  if(window.LivingGold?.eligible(works[current].process))galleryGold=LivingGold.attach({image:pic,parent:el('photo'),kind:works[current].process,controlsHost:el('caption')})
@@ -242,7 +258,7 @@ gallery.onclose=()=>{
 el('zoom').onclick=()=>{pic.style.transformOrigin='center';setZoom(!zoom)}
 el('prev').onclick=()=>view(-1);el('next').onclick=()=>view(1);el('closeGallery').onclick=()=>gallery.close()
 addEventListener('keydown',e=>{
- if(el('shareLink').open)return
+ if(el('shareLink').open || el('workLetter').open)return
  if(gallery.open){
   if(e.target.tagName==='VIDEO')return
   if(e.key==='ArrowLeft')view(-1)
