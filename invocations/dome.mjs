@@ -1,4 +1,5 @@
-// INVOCATIONS • The first painting and the public impressions only.
+// Public entrance and the new A4 room. No collector materials or commerce.
+import {hang} from './nine.mjs?v=nine1';
 import * as T from './shared/lib/three.module.min.js';
 import {vertex,pigment,varnish} from './shared/sphere.mjs?v=dec28a';
 import {A,R,clamp,smooth,horizon,ofDate,flowTime,PERIOD,canvas,still,distant,about,V,camera,uniforms,sunlight,fog} from './charcoal.mjs?v=dec28a';
@@ -21,7 +22,7 @@ async function openSky(){
  const r=new T.WebGLRenderer({canvas,context:ctx,alpha:false,antialias:false});
  r.debug.onShaderError=(gl,program,vs,fs)=>{console.error(gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs));fallback()};
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()});
- 
+
  r.autoClear=false;
  const quadCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  const quad=new T.PlaneGeometry(2,2), layer=new T.Scene(),screen=new T.Scene(),room=new T.Scene();
@@ -44,7 +45,17 @@ async function openSky(){
  }
  // The public 446 x 768 impression carries a small physical relief, not the private stroke layers.
  const relief='varying vec2 vUv; uniform sampler2D paint; void main(){vUv=uv; vec4 ink=texture2D(paint,uv); vec3 pos=position; pos.z+=ink.a*(.012+.044*ink.g); gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);}';
- const painting=panel(pigment,u,true),moon=panel(varnish,u);
+
+ const firstLight={value:1};
+ const entryInk='uniform float entryLight;\n#define main paintEntry\n'+pigment+
+   '\n#undef main\nvoid main(){paintEntry();gl_FragColor*=entryLight;}';
+ const painting=panel(entryInk,{...u,entryLight:firstLight},true),moon=panel(varnish,u);
+ const nine=hang({room,uniforms,sky:u,wake});
+ // Load small derivatives after the first sky frame. The countdown does not wait for them.
+ const preload=()=>{if(!lost)nine.load()};
+ if('requestIdleCallback' in window)requestIdleCallback(preload,{timeout:2000});
+ else setTimeout(preload,600);
+
  const mistInk=`varying vec2 vUv;uniform sampler2D ink;uniform float amount;
  void main(){vec2 p=vUv-.5;vec4 g=texture2D(ink,vUv,1.15);
  float a=g.a*amount*(1.-smoothstep(.25,.59,length(p)));
@@ -106,7 +117,7 @@ async function openSky(){
  const lunarAnchor=V(0,0,-8.1).applyQuaternion(lunarFace),viewRay=V();
  moon.quaternion.copy(lunarFace);
 
- const audioSky={sun:{alt:0}}, audioSource={position:painting.position,lit:0};
+ const audioSky={sun:{alt:0}}, audioSource={position:V(0,0,-3.3),lit:0};
  let updated=-1;
  function updateSky(ms){
    const date=new Date(),s=SKY.sky(date),time=A.MakeTime(date),gst=A.SiderealTime(time);
@@ -155,9 +166,9 @@ async function openSky(){
  }
  const hTan=()=>Math.tan(camera.fov*R*.5);
  const earlier=new T.Quaternion();
- function position(dt,ms){
+ function position(dt,ms,transition){
    const calm=still.matches;
-   amount=calm?Number(active):clamp(amount+(active?1:-1)*dt/(active?1.38:1.06),0,1);
+   amount=calm?Number(active):clamp(amount+(active?1:-1)*transition/(active?1.38:1.06),0,1);
    const f=smooth(0,1,amount),ease=calm?1:1-Math.exp(-dt*10);
    if(!calm)t+=dt*(.80+.33*strength);
    if(drift&&!pointers.size&&!rotating){velocity=mix(velocity,1,1-Math.exp(-dt*1.62));phase=(phase+velocity*dt/180)%1}
@@ -220,15 +231,23 @@ async function openSky(){
      p.material.uniforms.amount.value=mix(opacity,[.38,.35,.31,.38,.27,.49,.33,.3,.24,.34][i],f)*veilsLit[i];
      uniforms.uW.value[i+1].copy(p.position);
    }
+   const change=nine.show({camera,t,f,short,dt,calm,scale,origin:painting.position});
+   firstLight.value=1.-change;
+   painting.visible=firstLight.value>.001;
+   for(const {p} of ghosts){
+     p.material.uniforms.amount.value*=1.-change;
+     p.visible=p.material.uniforms.amount.value>.001;
+   }
+   audioSource.position.copy(nine.source||painting.position);
    uniforms.uT.value=flowTime(new Date())/PERIOD*tau+.05*Math.sin(t/24);
  }
  function draw(ms){
    frame=0;
    if(lost||document.hidden||about.open)return;
    if(last>=0&&ms-last<(active||amount>0?13:31)&&!still.matches){wake();return}
-   const dt=last<0?0:Math.min(.1,(ms-last)*.001);last=ms;
+   const transition=last<0?0:Math.min(.35,(ms-last)*.001),dt=Math.min(.1,transition);last=ms;
    if(updated<0||ms-updated>=60000)updateSky(ms);
-   position(dt,ms);
+   position(dt,ms,transition);
    if(hazeAt<0||ms-hazeAt>(active||amount>0?28:78)||still.matches){
      r.setRenderTarget(haze);r.clear();r.render(layer,quadCam);r.setRenderTarget(null);hazeAt=ms;
    }
@@ -262,7 +281,7 @@ async function openSky(){
  }
  function enter(){
    if(active||lost||!started||about.open)return;
-   active=true;body.classList.add('wander');visit.hidden=false;quiet(false);
+   nine.load();active=true;body.classList.add('wander');visit.hidden=false;quiet(false);
    document.querySelector('header').inert=true;document.querySelector('main').inert=true;
    pad.focus({preventScroll:true});setDrift(!still.matches);auto=true;
    guide(mobile?'Drag to look · Pinch to travel':'Drag to look · Scroll to travel');wake();
@@ -284,7 +303,7 @@ async function openSky(){
    reveal();sound.disabled=true;
    try{
      if(audio){audio=false;await brushSound.disable()}
-     else{await brushSound.enable();if(!active){await brushSound.disable();return}audio=true;brushSound.paper(painting.position,0)}
+     else{await brushSound.enable();if(!active){await brushSound.disable();return}audio=true;brushSound.paper(audioSource.position,0)}
    }catch{audio=false;guide('Sound is unavailable here.')}
    finally{sound.disabled=false;soundUI();wake()}
  };
@@ -366,7 +385,7 @@ async function openSky(){
    if(Math.hypot(dx,dy)>1)moved=true;
    const k=2.06/Math.max(340,Math.min(w,h));
    look(dx*k,dy*k);
-   if(audio&&moved)brushSound.paper(painting.position,0);
+   if(audio&&moved)brushSound.paper(audioSource.position,0);
  },{passive:true});
  function lift(e){
    if(press?.id===e.pointerId){press=null;if(e.type==='pointerup'&&!active)enter();return}
