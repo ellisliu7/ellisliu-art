@@ -1,8 +1,8 @@
 /* The public opening remains in normal page flow. Only the sky takes over gestures. */
-#moon{touch-action:pan-y;cursor:auto}
-.lit #moon{cursor:grab}
-.lit #moon:active{cursor:grabbing}
-.lit #still,.lit #depth{opacity:0}
+#still{touch-action:pan-y}
+.lit #still{opacity:0;pointer-events:auto;cursor:grab;user-select:none;-webkit-user-select:none}
+.lit #still:active{cursor:grabbing}
+.lit #depth{opacity:0}
 #charcoal.painted{transition-duration:.45s}
 #depth{transition:opacity .45s}
 #enter{pointer-events:auto;position:absolute;bottom:3.6svh;left:51.78%;transform:translateX(-50%);white-space:nowrap;gap:11px;font-size:15px;z-index:1;letter-spacing:.01em;text-shadow:0 1px 12px #0009}
@@ -51,7 +51,7 @@ body.wander main,body.wander header{pointer-events:none;opacity:0;transition-dur
  #guide{font-size:13px;bottom:max(calc(3.6svh + 60px),calc(env(safe-area-inset-bottom) + 60px));padding-inline:17px}
 }
 @media (max-width:800px) and (orientation:landscape){#guide{display:none}}
-@media (prefers-reduced-motion:reduce){.lit #moon{pointer-events:auto}*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:800px),(orientation:portrait){
  .lit figure{height:clamp(175px,calc(100svh - 520px),min(47svh,108vw))}
  .lit main{padding-bottom:max(11px,env(safe-area-inset-bottom))}
@@ -63,8 +63,6 @@ body.wander main,body.wander header{pointer-events:none;opacity:0;transition-dur
 }
 /* The painting stays available if 3D rendering or the phone sensors are unavailable. */
 #still i{display:none}
-#moon{pointer-events:none}
-.lit #moon{pointer-events:auto}
 #move:focus-visible{outline:1px solid #e9c98c70;outline-offset:-3px}
 #enter,#visit button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media(max-height:510px) and (orientation:landscape){

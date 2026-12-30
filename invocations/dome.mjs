@@ -1,7 +1,7 @@
 // Public entrance and the new A4 room. No collector materials or commerce.
-import {hang} from './nine.mjs?v=nine1';
+import {hang} from './nine.mjs?v=focus1';
 import * as T from './shared/lib/three.module.min.js';
-import {vertex,pigment,varnish} from './shared/sphere.mjs?v=dec28a';
+import {vertex,pigment} from './shared/sphere.mjs?v=dec28a';
 import {A,R,clamp,smooth,horizon,ofDate,flowTime,PERIOD,canvas,still,distant,about,V,camera,uniforms,sunlight,fog} from './charcoal.mjs?v=dec28a';
 import {brushSound} from './dome-sound.mjs?v=dec28a';
 const $=id=>document.getElementById(id), D=document, body=D.body;
@@ -36,7 +36,7 @@ async function openSky(){
  pass(screen,'in vec2 vU;out vec4 o;uniform sampler2D haze;void main(){o=texture(haze,vU);}',{haze:{value:haze.texture}});
  const makeTex=img=>{const m=new T.Texture(img);m.needsUpdate=true;return m};
  const paintMap=makeTex(hero), veils=distant.map(makeTex);
- const u={moonLight:{value:0},awakening:{value:0},paint:{value:paintMap},elapsed:{value:0},phase:{value:0},bearing:{value:0},twist:{value:0},glance:{value:new T.Vector2()}};
+ const u={awakening:{value:0},paint:{value:paintMap},elapsed:{value:0},phase:{value:0},twist:{value:0},glance:{value:new T.Vector2()}};
  function panel(glsl,props,subdiv=false){
    const mat=new T.ShaderMaterial({vertexShader:subdiv?relief:vertex,fragmentShader:glsl,uniforms:props,transparent:true,premultipliedAlpha:true,depthWrite:false,side:T.DoubleSide});
    mat.forceSinglePass=true;
@@ -49,7 +49,7 @@ async function openSky(){
  const firstLight={value:1};
  const entryInk='uniform float entryLight;\n#define main paintEntry\n'+pigment+
    '\n#undef main\nvoid main(){paintEntry();gl_FragColor*=entryLight;}';
- const painting=panel(entryInk,{...u,entryLight:firstLight},true),moon=panel(varnish,u);
+ const painting=panel(entryInk,{...u,entryLight:firstLight},true);
  const nine=hang({room,uniforms,sky:u,wake});
  // Load small derivatives after the first sky frame. The countdown does not wait for them.
  const preload=()=>{if(!lost)nine.load()};
@@ -111,11 +111,9 @@ async function openSky(){
    uniforms.uGlow.value.set(.25+.108*strength,.154+.057*strength,.08+.027*strength);
    uniforms.uHigh.value.set(18+3*strength,19+2*strength,26+2*strength).multiplyScalar(1/255);
  }
- // The Moon rests in a different part of the room. Its phase and light still
- // come from Bangkok. The direction of the portrait in the room is artistic.
+ // Keep the mansion stars and lunar light, with no visible lunar disc.
  const lunarFace=new T.Quaternion().setFromEuler(new T.Euler(12*R,-59*R,0,'YXZ'));
  const lunarAnchor=V(0,0,-8.1).applyQuaternion(lunarFace),viewRay=V();
- moon.quaternion.copy(lunarFace);
 
  const audioSky={sun:{alt:0}}, audioSource={position:V(0,0,-3.3),lit:0};
  let updated=-1;
@@ -124,7 +122,6 @@ async function openSky(){
    sunlight();
    advanceSky(+date);
    u.phase.value=A.MoonPhase(date)*R;
-   u.bearing.value=horizon(s.moon.ra,s.moon.dec,gst).az*R;
    const sun=ofDate(A.Body.Sun,time);
    audioSky.sun.alt=horizon(sun.ra,sun.dec,gst).alt;
    audioSource.lit=.5-.5*Math.cos(u.phase.value);
@@ -159,6 +156,23 @@ async function openSky(){
  const manual=new T.Quaternion(),eye=new T.Quaternion(),angle=new T.Euler(0,0,0,'YXZ');
  let pitch=0,yaw=0,started=false;
  const pointers=new Map();
+ let focusTurn=null;
+ function face(point){
+   if(!point)return;
+   const d=V().subVectors(point,goal).normalize();
+   yaw=Math.atan2(-d.x,-d.z);pitch=Math.asin(clamp(d.y,-1,1));
+   const target=new T.Quaternion().setFromEuler(angle.set(pitch,yaw,0,'YXZ'));
+   if(tracking)anchor(target);
+   const distance=eye.angleTo(target);
+   focusTurn={from:eye.clone(),elapsed:0,duration:clamp(.36+.46*distance,.36,.8)};
+   reveal();wake();
+ }
+ function interruptTurn(){
+   if(!focusTurn)return;
+   focusTurn=null;
+   if(tracking)anchor(eye);
+   else{angle.setFromQuaternion(eye,'YXZ');yaw=angle.y;pitch=angle.x}
+ }
  function place(p,x,y,d){
    return p.set((x-ox)*d*2*hTan()/h,(oy-y)*d*2*hTan()/h,-d);
  }
@@ -178,10 +192,17 @@ async function openSky(){
    camera.position.z=Math.max(camera.position.z,-1.75);
    manual.setFromEuler(angle.set(pitch,yaw,0,'YXZ'));
    if(tracking)manual.premultiply(head);
-   eye.slerp(manual,calm?1:1-Math.exp(-dt*(tracking?18:10)));
+   if(focusTurn){
+     // A single eased turn. Sensor changes still adjust the destination.
+     const a=focusTurn;
+     a.elapsed+=dt;
+     const k=calm?1:smooth(0,a.duration,a.elapsed);
+     eye.slerpQuaternions(a.from,manual,k);
+     if(k>=1)focusTurn=null;
+   }else eye.slerp(manual,calm?1:1-Math.exp(-dt*(tracking?18:10)));
    camera.quaternion.copy(eye);
    camera.fov=short?mix(76,65,f):mix(52.65,56,f);
-   camera.setViewOffset(w,h,w/2-mix(ox,w*(short?.47:.48),f),h/2-mix(oy,h*.49,f),w,h);
+   camera.setViewOffset(w,h,w/2-mix(ox,w/2,f),h/2-mix(oy,h/2,f),w,h);
    camera.updateMatrixWorld();
    const unit=2*hTan()/h;
    const size=mix(h0,gSize,f),scale=size*unit*3.3;
@@ -189,16 +210,12 @@ async function openSky(){
    painting.position.set(.011*Math.sin(.29*t),.012*Math.sin(.32*t),-3.3);
    painting.rotation.y=.055*Math.sin(.21*t)+.06*glance.x;
    u.elapsed.value=t;u.twist.value=glance.x*.1+camera.position.x*.41;
-   // In the opening composition only reflected light reaches the visitor.
-   // A turn to the right brings the lacquer surface and its 28 markers into view.
+   // The 28 faint markers emerge as the visitor turns.
    const turnAway=1+camera.getWorldDirection(viewRay).z;
    const seen=f*smooth(.023,.17,turnAway);
-   u.moonLight.value=seen*(.64+.17*strength);
-   moon.visible=marks.visible=seen>.001;
-   if(moon.visible){
+   marks.visible=seen>.001;
+   if(marks.visible){
      const radius=.445;
-     moon.position.copy(lunarAnchor);
-     moon.scale.set(3.74*radius,3.74*radius,1);
      marks.position.copy(lunarAnchor);marks.scale.set(radius,radius,1);
      marks.quaternion.copy(lunarFace);marks.rotateZ(.26+.022*Math.sin(t*.38));
      marks.material.opacity=.34*seen;
@@ -261,6 +278,7 @@ async function openSky(){
    if(tracking)idle=setTimeout(()=>{if(active&&tracking&&!visit.querySelector('button:focus-visible'))quiet(true)},4000);
  }
  function center(){
+   focusTurn=null;
    goal.set(0,0,0);yaw=pitch=0;
    if(tracking)anchor(new T.Quaternion());
    wake();
@@ -276,7 +294,7 @@ async function openSky(){
  }
  function leave(){
    if(!active)return;
-   active=false;endMotion();pointers.clear();
+   active=false;focusTurn=null;endMotion();pointers.clear();
    yaw=pitch=0;goal.set(0,0,0);aim.set(0,0);
    visit.hidden=true;body.classList.remove('wander');clearTimeout(idle);
    document.querySelector('header').inert=false;document.querySelector('main').inert=false;
@@ -313,7 +331,7 @@ async function openSky(){
    if(rotating)return;
    sample.setFromEuler(deviceEuler.set(e.beta*R,e.alpha*R,-e.gamma*R,'YXZ')).multiply(stand).multiply(turn.setFromAxisAngle(z,-a*R)).normalize();
    if(waiting||relock){
-     anchor(camera.quaternion);oldAngle=a;relock=false;
+     focusTurn=null;anchor(camera.quaternion);oldAngle=a;relock=false;
      if(waiting){
        clearTimeout(standby);waiting=false;tracking=true;manualOnly=false;
        motionUI();guide('Move your phone to look around');reveal();
@@ -328,7 +346,7 @@ async function openSky(){
  }
  function endMotion(){
    id++;clearTimeout(standby);clearTimeout(rotationTimer);removeEventListener('deviceorientation',track);
-   if(tracking){angle.setFromQuaternion(camera.quaternion,'YXZ');yaw=angle.y;pitch=angle.x}
+   if(tracking){focusTurn=null;angle.setFromQuaternion(camera.quaternion,'YXZ');yaw=angle.y;pitch=angle.x}
    rotating=waiting=tracking=relock=false;motionUI();reveal();wake();
  }
  motion.hidden=!mobile||!isSecureContext||!window.DeviceOrientationEvent;
@@ -357,15 +375,17 @@ async function openSky(){
  }
  motion.onclick=()=>{if(waiting||tracking)manualView();else startMotion()};
  function look(x,y){
+   interruptTurn();
    yaw+=x;pitch=clamp(pitch+y,-Math.PI*.497,Math.PI*.497);wake();
  }
  function travel(step){
+   interruptTurn();
    forward.set(0,0,-1).applyQuaternion(camera.quaternion);
    goal.addScaledVector(forward,step).clampLength(0,1.44);wake();
  }
  const gap=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
  let press=null,moved=false;
- $('moon').onpointerdown=e=>{if(!lost&&e.button===0&&e.isPrimary)press={id:e.pointerId,x:e.clientX,y:e.clientY}};
+ $('still').onpointerdown=e=>{if(!lost&&e.button===0&&e.isPrimary)press={id:e.pointerId,x:e.clientX,y:e.clientY}};
  function startPoint(e,pt){
    pointers.set(e.pointerId,pt);
    pad.setPointerCapture(e.pointerId);if(pointers.size===1)moved=false;
@@ -378,22 +398,30 @@ async function openSky(){
    if(press&&e.pointerId===press.id){
      const dx=e.clientX-press.x,dy=e.clientY-press.y;
      if(e.pointerType!=='mouse'&&Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>6){press=null;return}
-     if(Math.hypot(dx,dy)>9){const a=press;press=null;enter();startPoint(e,a)}
+     if(Math.hypot(dx,dy)>9){const a=press;press=null;enter();startPoint(e,a);moved=true}
    }
    if(!active||!pointers.has(e.pointerId))return;
    const prev=pointers.get(e.pointerId),d=pointers.size===2?gap():0;
    const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+   // A finger can settle a few pixels without turning a tap into a drag.
+   if(!moved&&Math.hypot(dx,dy)<(e.pointerType==='mouse'?4:9))return;
+   moved=true;
    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
    if(pointers.size===2){travel((gap()-d)*.006);return}
-   if(Math.hypot(dx,dy)>1)moved=true;
    const k=2.06/Math.max(340,Math.min(w,h));
    look(dx*k,dy*k);
-   if(audio&&moved)brushSound.paper(audioSource.position,0);
+   if(audio)brushSound.paper(audioSource.position,0);
  },{passive:true});
  function lift(e){
    if(press?.id===e.pointerId){press=null;if(e.type==='pointerup'&&!active)enter();return}
    if(!pointers.delete(e.pointerId)||!active)return;
-   if(!moved&&e.type==='pointerup'){if(visit.classList.contains('quiet'))reveal();else{quiet(true);clearTimeout(idle);if(!tracking)idle=setTimeout(()=>quiet(false),6500)}}
+   if(!moved&&e.type==='pointerup'){
+     const rect=canvas.getBoundingClientRect();
+     const point=nine.pick(camera,e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.height,e.pointerType==='mouse'?14:24);
+     if(point)face(point);
+     else if(visit.classList.contains('quiet'))reveal();
+     else{quiet(true);clearTimeout(idle);if(!tracking)idle=setTimeout(()=>quiet(false),6500)}
+   }
  }
  ['pointerup','pointercancel'].forEach(k=>window.addEventListener(k,lift));
  pad.addEventListener('lostpointercapture',lift);
@@ -406,6 +434,7 @@ async function openSky(){
      const j=order.indexOf(document.activeElement);e.preventDefault();order[(j+delta+order.length)%order.length].focus();return
    }
    if(e.ctrlKey||e.metaKey||e.altKey)return;
+   if(e.key==='Enter'&&e.target===pad){e.preventDefault();face(nine.source);return}
    const keys={ArrowRight:()=>look(-.125,0),ArrowLeft:()=>look(.125,0),ArrowUp:()=>look(0,.1),ArrowDown:()=>look(0,-.1),Escape:leave,Home:center,'+':()=>travel(.18),'=':()=>travel(.18),'-':()=>travel(-.18),w:()=>travel(.18),s:()=>travel(-.18)};
    if(Object.hasOwn(keys,e.key)){e.preventDefault();keys[e.key]()}
  });

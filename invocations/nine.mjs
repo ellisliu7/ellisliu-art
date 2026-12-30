@@ -91,6 +91,54 @@ export function hang({room,uniforms,sky,wake}){
      },undefined,()=>{requested=false});
    }
  }
+ // Sample each web painting once. Keep the raised ink, not the transparent
+ // corners of the sheet. No canvas readback or picking work in the render loop.
+ const cols=68,rows=96;
+ function footprint(image){
+   const mask=document.createElement('canvas');
+   mask.width=cols;mask.height=rows;
+   const ctx=mask.getContext('2d',{willReadFrequently:true});
+   if(!ctx)return [];
+   ctx.drawImage(image,0,0,cols,rows);
+   const data=ctx.getImageData(0,0,cols,rows).data,points=[];
+   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+     const j=4*(x+y*cols),a=data[j+3]/255;
+     if(a>.085)points.push((x+.5)/cols-.5,.5-(y+.5)/rows,a*(.016+.055*data[j+1]/255));
+   }
+   return new Float32Array(points);
+ }
+ function pick(camera,x,y,width,height,radius){
+   const view=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+   const clip=new T.Matrix4(),q=new T.Vector4();
+   let hit=null,best=radius*radius;
+   for(const work of works){
+     const {p,vars}=work;
+     if(!p.visible||vars.opacity.value<.04)continue;
+     clip.multiplyMatrices(view,p.matrixWorld);
+     q.set(0,0,0,1).applyMatrix4(clip);
+     if(q.w<=0)continue;
+     const dx=(1+q.x/q.w)*width*.5-x,dy=(1-q.y/q.w)*height*.5-y;
+     const extent=p.scale.y*camera.projectionMatrix.elements[5]*height*.5/q.w;
+     if(Math.hypot(dx,dy)>extent+radius)continue;
+     // The open heart of a stroke is a natural place to touch, too.
+     if(dx*dx+dy*dy<Math.min(best,Math.pow(.13*extent,2))){
+       hit=p.position;best=dx*dx+dy*dy;
+     }
+     if(!work.ink){
+       try{work.ink=footprint(vars.paint.value.image)}
+       catch{work.ink=[]} // Some privacy modes disable pixel reads. The centre still works.
+     }
+     const ink=work.ink;
+     for(let i=0;i<ink.length;i+=3){
+       q.set(ink[i],ink[i+1],ink[i+2],1).applyMatrix4(clip);
+       if(q.w<=0)continue;
+       const sx=(1+q.x/q.w)*width*.5-x,sy=(1-q.y/q.w)*height*.5-y;
+       const d=sx*sx+sy*sy;
+       if(d<best){hit=p.position;best=d}
+     }
+   }
+   return hit;
+ }
  let nearest=null;
  function show({camera,t,f,short,dt,calm,scale,origin}){
    const hero=works[0];
@@ -130,5 +178,5 @@ export function hang({room,uniforms,sky,wake}){
    }
    return smooth(f*hero.rise,.07,.49);
  }
- return {load,show,get source(){return nearest}};
+ return {load,show,pick,get source(){return nearest}};
 }

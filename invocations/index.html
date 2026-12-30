@@ -10,7 +10,7 @@
   <link rel="icon" href="./shared/seal-192.png?v=vermilion1">
   <link rel="apple-touch-icon" href="./shared/seal-180.png?v=vermilion1">
   <link rel="stylesheet" href="./opening.css?v=weathered1">
-  <link rel="stylesheet" href="./dome.css?v=anchored1">
+  <link rel="stylesheet" href="./dome.css?v=focus1">
 </head>
 <body>
   <canvas id="charcoal" aria-hidden="true"></canvas>
@@ -23,9 +23,8 @@
     <button id="about" aria-haspopup="dialog">About the collection</button>
   </header>
   <main>
-    <figure aria-label="Healing, a hand painted gold glyph under the changing sky. Explore to find the Moon and the twenty eight lunar mansions.">
-      <div id="still" aria-hidden="true"><img src="./shared/assets/healing.png" width="446" height="768" fetchpriority="high" alt=""></div>
-      <div id="moon" aria-hidden="true"></div>
+    <figure aria-label="Healing, a hand painted gold glyph under the changing sky. Explore nine paintings in 360°.">
+      <div id="still" aria-hidden="true"><img src="./shared/assets/healing.png" width="446" height="768" fetchpriority="high" draggable="false" alt=""></div>
       <button type="button" id="enter" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.1"/><ellipse cx="12" cy="12" rx="11.3" ry="3.6" transform="rotate(-21 12 12)"/></svg> Explore 360°</button>
     </figure>
     <section aria-labelledby="name">
@@ -55,7 +54,7 @@
     </section>
   </main>
   <div id="visit" hidden role="dialog" aria-modal="true" aria-label="Explore the sky" aria-describedby="guide">
-<div id="move" tabindex="0" role="group" aria-label="Look around the sky. Arrow keys to turn. Plus and minus to travel. Escape to return."></div>
+<div id="move" tabindex="0" role="group" aria-label="Look around the sky. Tap a painting to center it. Arrow keys to turn. Enter centers the nearest painting. Plus and minus to travel. Escape to return."></div>
 <div id="edges">
 <div id="topline">
 <button id="back"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Back to opening</button>
@@ -90,6 +89,6 @@
   <script defer src="./shared/lib/astronomy.browser.min.js"></script>
   <script defer src="./shared/sky-data.js"></script>
   <script defer src="./shared/sky.js"></script>
-  <script type="module" src="./dome.mjs?v=anchored1"></script>
+  <script type="module" src="./dome.mjs?v=focus1"></script>
 </body>
 </html>
