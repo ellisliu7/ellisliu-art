@@ -1,0 +1,269 @@
+#gallery #fullAction[hidden]{display:none}
+#gallery .bar{grid-row:1}
+#photo,#gallery .twin{grid-area:2 / 1;min-width:0;min-height:0}
+#gallery .twin{width:100%;height:100%;object-fit:contain}
+#caption{grid-row:3}
+#gallery nav{grid-row:4}
+#gallery #fullAction{margin:4px auto 0;border-bottom:1px solid var(--red);font-size:.95rem}
+#gallery #fullAction:hover{color:var(--red)}
+#zoom:disabled{visibility:hidden}
+#collection.thumbnail-strip #display, video.twin{touch-action:pan-y pinch-zoom}
+#collection.thumbnail-strip #display img, #photo img{-webkit-user-select:none;user-select:none}
+#choices .digital-start:before{content:"Selected digital works";grid-column:1/-1;color:var(--dim);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em}
+#choices .digital-start{padding-top:1.4em}
+#choices .digital-start:after{grid-row:2;grid-column:3}
+#choices .digital-start img{grid-row:2;grid-column:1}
+#choices .digital-start span{grid-row:2;grid-column:2}
+
+/* Enlarge the selected artwork while keeping the list and controls in reach. */
+#videoSize{display:none}
+@media (orientation:portrait) and (max-width:540px){
+  #collection:not(.thumbnail-strip)[data-section="Artworks"] .feature{
+    --art-height:52.8dvh;
+    grid-template-rows:min(var(--art-height),105.6vw) auto;
+  }
+  #collection:is(.thumbnail-strip,[data-section="Artworks"]) #display{
+    margin-inline:calc(-1 * var(--space));
+  }
+  /* Center each circular canvas using the clip centers in collection.css. */
+  #display .exhibit>img.round{
+    width:min(105.6cqw,100cqh)!important;
+    height:min(105.6cqw,100cqh)!important;
+    inset:-6%;
+  }
+  #display img.round[src$="portal.jpg"]{translate:1.5% -1.6%}
+  #display img.round[src$="glitch.jpg"]{translate:.6% 0}
+  #display img.round[src$="lemuria.jpg"]{translate:.2% -.4%}
+  #collection:not(.thumbnail-strip) .feature:has(#display img:is([src$="anamnesis.jpg"],[src$="birth.png"],[src$="evolution.jpg"]),video.twin){
+    grid-template-rows:min(var(--art-height),100vw) auto;
+  }
+  #collection:not(.thumbnail-strip)[data-section="Artworks"] .feature:has(img[src$="scarlet.jpg"]){
+    grid-template-rows:min(var(--art-height),68vw) auto;
+  }
+}
+@media (orientation:portrait) and (max-width:460px){
+  #collection:not(.thumbnail-strip)[data-section="Artworks"] .feature{--art-height:48.84dvh}
+}
+@media (orientation:portrait) and (max-width:460px) and (max-height:695px){
+  #collection:not(.thumbnail-strip)[data-section="Artworks"] .feature{--art-height:40.92dvh}
+}
+
+@media (orientation:portrait) and (max-width:540px),
+       (orientation:landscape) and (max-height:540px) and (max-width:960px) and (pointer:coarse){
+  #collection.thumbnail-strip .collection-body{
+    grid-template-rows:minmax(0,1fr) auto;
+    grid-template-columns:100%;
+    padding-top:8px;
+  }
+  .thumbnail-strip .feature{grid-template-rows:minmax(0,1fr) auto}
+  .thumbnail-strip .shelf{grid-template-rows:auto auto}
+  .thumbnail-strip #choices{
+    --thumb-size:clamp(50px,min(16vw,8.2dvh),78px);
+    display:flex;
+    gap:8px;
+    align-items:center;
+    overflow:auto hidden;
+    scroll-snap-type:x proximity;
+    scrollbar-width:none;
+    padding:10px var(--space);
+    margin-inline:calc(-1 * var(--space));
+    scroll-padding-inline:var(--space);
+  }
+  .thumbnail-strip #choices::-webkit-scrollbar{display:none}
+  .thumbnail-strip #choices button{
+    display:block;
+    flex:0 0 var(--thumb-size);
+    height:var(--thumb-size);
+    padding:0;
+    border:0;
+    scroll-snap-align:center;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .thumbnail-strip:not([data-section="Artworks"]) #choices button{
+    flex-basis:calc(var(--thumb-size) * 1.55);
+  }
+  .thumbnail-strip:is([data-section="Worlds"],[data-section="Games"]) #choices button{
+    flex:1 1 0;
+    min-width:0;
+  }
+  .thumbnail-strip #choices .thumb{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    opacity:.72;
+  }
+  .thumbnail-strip #choices button[aria-pressed=true] .thumb{
+    opacity:1;
+    outline:2px solid var(--red);
+    outline-offset:2px;
+  }
+  .thumbnail-strip #choices button span,
+  .thumbnail-strip #choices button::before,
+  .thumbnail-strip #choices button::after{display:none}
+}
+@media (orientation:portrait) and (max-width:540px){
+  .thumbnail-strip:not([data-section="Artworks"]) .feature{
+    grid-template-rows:minmax(0,var(--media-height,65vw)) auto;
+    align-content:center;
+  }
+  .thumbnail-strip:not([data-section="Artworks"]) .feature:has(#display video) .details{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .thumbnail-strip:not([data-section="Artworks"]) .feature:has(#display video) .details > [aria-live]{
+    display:grid;
+    width:100%;
+    grid-template-columns:minmax(0,1fr) auto;
+    column-gap:10px;
+    align-items:center;
+  }
+  .thumbnail-strip .details #selectedMeta{grid-column:1/-1}
+  .thumbnail-strip:not([data-section="Artworks"]) .feature:has(#display video) #videoSize{
+    display:block;
+    grid-area:1/2;
+    margin-block:-5px;
+    min-width:10ch;
+    text-align:right;
+    font-size:.86rem;
+    text-decoration:underline var(--red);
+    text-underline-offset:5px;
+  }
+  .thumbnail-strip:not(.full-frame):not([data-section="Artworks"]) .feature:has(#display video){
+    --play-height:clamp(var(--media-height,56.25vw),calc(var(--media-height,56.25vw) * 1.45),94vw);
+    grid-template-rows:minmax(0,var(--play-height)) auto;
+  }
+  .thumbnail-strip:not(.full-frame) #display video:not(.twin):not(:fullscreen){
+    object-fit:cover;
+    width:min(100%,var(--max-video-width,100%));
+    margin-inline:auto;
+  }
+  /* Use a taller poster frame while keeping the separate hotel poster intact. */
+  .thumbnail-strip:not([data-section="Artworks"]) .feature:has(.exhibit img){
+    --poster-height:94vw;
+    grid-template-rows:minmax(0,max(var(--poster-height),var(--media-height,0px))) auto;
+  }
+  .thumbnail-strip:not([data-section="Artworks"]) #display .exhibit img{
+    object-fit:cover;
+  }
+  .thumbnail-strip .feature:has(.exhibit img[src$="ubikistan.jpg"]){--poster-height:67vw}
+  .thumbnail-strip .feature:has(.exhibit img[src$="arcade.jpg"]){--poster-height:84vw}
+  .thumbnail-strip .feature:has(.exhibit img[src$="kakis.webp"]){--poster-height:67vw}
+  .thumbnail-strip .feature:has(.exhibit img[src$="ep001-paradox-you-came-back.jpg"]){--poster-height:74vw}
+  .thumbnail-strip .feature:has(.exhibit img[src$="hotel.jpg"]){--poster-height:79vw}
+  #display .exhibit img[src$="hotel.jpg"]{object-position:29% center}
+  #display .exhibit img[src$="moon-run-teaser.jpg"]{object-position:67% center}
+  #display .exhibit img[src$="native.jpg"]{object-position:93% center}
+  #display .exhibit img[src$="tour.jpg"]{object-position:14% center}
+  /* Kastleveo's source is a four-column storyboard. Frame the first castle. */
+  .thumbnail-strip .feature:has(.exhibit img[src$="pronoia.jpg"]){--poster-height:67vw}
+  #display .exhibit img[src$="pronoia.jpg"]{
+    width:400%;
+    height:auto;
+    inset:0 auto auto 0;
+  }
+  #display .exhibit img:is([src$="venus.jpg"],[src$="ganymede.jpg"]){
+    width:min(100%,66cqh);
+    margin-inline:auto;
+    object-position:center top;
+  }
+  .thumbnail-strip:not([data-section="Artworks"]) .details{
+    padding-top:clamp(14px,3.5dvh,36px);
+  }
+}
+@media (orientation:portrait) and (max-width:540px) and (max-height:700px){
+  .thumbnail-strip .details{padding-top:8px;gap:6px}
+  .thumbnail-strip #choices{padding-block:7px}
+  .thumbnail-strip #actions{gap:8px;font-size:.8rem}
+}
+
+@media (orientation:landscape) and (max-height:540px) and (max-width:960px) and (pointer:coarse){
+  #collection.thumbnail-strip .collection-body{gap:8px;padding-block:8px}
+  .thumbnail-strip .feature,.thumbnail-strip .shelf{
+    grid-template-columns:minmax(0,1fr) max(35%,220px);
+    grid-template-rows:minmax(0,1fr);
+    gap:2vw;
+  }
+  .thumbnail-strip .details{align-content:center;overflow:auto;padding:0;border:0}
+  .thumbnail-strip .shelf-title{display:none}
+  .thumbnail-strip .shelf{border-top:1px solid var(--line)}
+  .thumbnail-strip #choices{margin:0;padding:7px 4px;scroll-padding:4px}
+  .thumbnail-strip #browse{border:0;padding:0;gap:6px}
+  .thumbnail-strip #actions{gap:6px}
+  .thumbnail-strip #actions>*:first-child{padding:.35em .6em}
+  .thumbnail-strip #browse,.thumbnail-strip #actions{font-size:.76rem}
+}
+
+/* Share the selected work without leaving the archive. */
+#collection .shareWork,#gallery .shareWork{
+  flex:0 0 44px;display:grid;place-items:center;margin:0 12px 0 auto;
+}
+#gallery .shareWork{margin-left:0}
+#immersiveSound{margin-left:auto;margin-right:8px;font-size:.85em}
+#immersiveSound[aria-pressed=true]{color:var(--red)}
+#shareLink{
+  width:min(90vw,430px);border:1px solid #736655;background:#11110f;
+  color:var(--paper);padding:0 22px 24px;
+}
+#shareLink::backdrop{background:#040403c9}
+#shareLink .bar{height:56px;border-bottom:1px solid #57544d;font-size:.9rem}
+#shareLink button{min-height:44px}
+#linkTitle{font:2.6rem/.98 Bebas;margin:24px 0 10px}
+#shareLink p{line-height:1.45;font-size:.94rem;color:#d2cbbe;margin:0 0 18px}
+#linkText{box-sizing:border-box;width:100%;padding:12px;background:#090907;border:1px solid #56534d;font:16px monospace;color:var(--paper);border-radius:0}
+#copyLink{background:var(--paper);color:#090907;padding:8px 16px;margin:16px 12px 0 0}
+#copyStatus{font-size:.85rem}
+#gallery :is(#fullWorld,#fullAction){display:inline-flex;min-height:34px;margin:4px 8px 0;border-bottom:1px solid var(--red);font-size:.91rem}
+#gallery :is(#fullWorld,#fullAction)[hidden]{display:none}
+#gallery :is(.bar,#caption,nav){transition:opacity .36s,visibility .36s}
+#gallery.unframed :is(.bar,#caption,nav){opacity:0;visibility:hidden;pointer-events:none}
+#gallery.unframed :is(#photo,.twin){
+  position:absolute;grid-area:auto;inset:0;width:100%;height:100%;margin:0;
+}
+#gallery.unframed #photo{cursor:pointer}
+#gallery #work{object-fit:contain}
+#gallery[open]{grid-template-rows:max(var(--top),calc(44px + env(safe-area-inset-top))) minmax(0,1fr) auto max(var(--bottom),calc(44px + env(safe-area-inset-bottom)))}
+#gallery .bar{padding-top:env(safe-area-inset-top)}
+#gallery nav{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:820px),(max-aspect-ratio:1/1){
+  #collection .tabs{width:calc(100% - 86px);gap:4px}
+  #collection .shareWork{margin-right:0}
+  #closeCollection{min-width:36px}
+  #gallery .shareWork{margin-right:6px}
+  #gallery .bar{font-size:clamp(.75rem,3.55vw,1rem)}
+  #gallery nav{justify-content:space-between;gap:5px;font-size:.87rem}
+  #gallery #zoom{margin-left:0}
+  #gallery #caption{padding:12px 0 8px}
+  #gallery #info{font-size:.82rem}
+  #gallery #photo{margin:0 calc(-1 * var(--space))}
+  #gallery.unframed #photo{margin:0}
+  #collection[data-section="Artworks"] #actions:has(>:nth-child(3)){
+    gap:clamp(6px,2.6vw,18px);font-size:clamp(.69rem,3.22vw,.91rem);
+  }
+  #collection[data-section="Artworks"] #actions:has(>:nth-child(3))>*:first-child{padding:.45em .65em}
+}
+@media (orientation:portrait) and (max-width:540px),
+       (orientation:landscape) and (max-height:540px) and (max-width:960px) and (pointer:coarse){
+  #collection.thumbnail-strip[data-section="Worlds"] #choices button{flex:0 0 calc(var(--thumb-size) * 1.52)}
+}
+@media (max-height:540px) and (orientation:landscape){
+  #gallery #caption{display:flex;gap:12px;justify-content:center;align-items:center;padding:6px 0}
+  #gallery .living-gold-controls small,#gallery #info{display:none}
+  #gallery #caption h2{font-size:1.35rem;margin:0}
+  #gallery #fullWorld,#gallery #fullAction{font-size:.8rem;white-space:nowrap;margin:0}
+}
+#gallery .twin{background:#0b0b0a}
+#gallery.unframed .bar,#gallery.unframed nav,#gallery.unframed #caption{z-index:1}
+@media(max-width:365px){
+  #collection[data-section="Artworks"] #actions:has(>:nth-child(3)){gap:7px;letter-spacing:-.025em}
+  #collection[data-section="Artworks"] #actions:has(>:nth-child(3))>button{letter-spacing:inherit}
+  #collection[data-section="Artworks"] #actions:has(>:nth-child(3))>button:first-child{padding-inline:5px}
+}
+@media(max-width:540px){
+  #gallery .twin{width:100vw;margin-inline:calc(-1 * var(--space))}
+  #gallery.unframed .twin{margin:0}
+  #collection .shelf-head{padding-top:env(safe-area-inset-top)}
+  #collection[open]{grid-template-rows:calc(56px + env(safe-area-inset-top)) minmax(0,1fr)}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #gallery,#collection{padding-inline:max(var(--space),env(safe-area-inset-left),env(safe-area-inset-right))}
+}

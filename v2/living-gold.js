@@ -58,7 +58,10 @@
     }
     function position(){
       if(!ready)return;
-      const r=image.getBoundingClientRect(),p=parent.getBoundingClientRect();
+      // In Immersive View the parent itself animates. Measure in its local space.
+      const local=parent.id==='photo';
+      const r=local?{left:image.offsetLeft,top:image.offsetTop,width:image.offsetWidth,height:image.offsetHeight}:image.getBoundingClientRect();
+      const p=local?{left:0,top:0}:parent.getBoundingClientRect();
       if(!r.width||!r.height)return;
       const scale=Math.min(r.width/image.naturalWidth,r.height/image.naturalHeight);
       const w=image.naturalWidth*scale,h=image.naturalHeight*scale;

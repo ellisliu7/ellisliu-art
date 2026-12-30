@@ -21,6 +21,7 @@ window.addEventListener('hashchange',openLegacySection)
 <link rel="stylesheet" href="/v2/screen.css?v=lim-moods-2">
 <link rel="stylesheet" href="/v2/collection.css?v=inline-films-1">
 <link rel="stylesheet" href="/v2/living-gold.css?v=1">
+<link rel="stylesheet" href="/v2/gallery.css?v=1">
 </head>
 <body>
 <style>
@@ -135,7 +136,7 @@ window.addEventListener('hashchange',openLegacySection)
 <div id="drawing"><span class="slice g1"></span><span class="slice g3"></span></div>
 </button>
 <div id="title">
-<p>Visual artist <em>×</em> Creative coder</p>
+<p>Artist <em>×</em> Worldbuilder</p>
 <h1>ELLIS<br>LIU</h1>
 <button id="seal" aria-label="Secret Liu seal">刘</button>
 <div id="opening-actions">
@@ -152,13 +153,17 @@ window.addEventListener('hashchange',openLegacySection)
 <dialog id="collection" aria-label="Explore the archive">
  <div class="shelf-head">
   <div class="tabs" role="group" aria-label="Archive sections"></div>
+  <button class="shareWork" aria-label="Share this selection" title="Share link"><svg width="21" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v12h16V10h-3"/></svg></button>
   <button id="closeCollection" aria-label="Close archive section"><span>Close </span>×</button>
  </div>
  <div class="collection-body">
   <section class="feature" aria-label="Selection">
    <div id="display"></div>
    <div class="details">
-    <div aria-live="polite"><h2 id="selectedTitle"></h2><p id="selectedMeta"></p></div>
+    <div aria-live="polite">
+     <button id="videoSize" type="button">Full frame</button>
+     <h2 id="selectedTitle"></h2><p id="selectedMeta"></p>
+    </div>
     <div id="actions"></div>
    </div>
   </section>
@@ -170,12 +175,19 @@ window.addEventListener('hashchange',openLegacySection)
  </div>
 </dialog>
 <dialog id="gallery" aria-label="Full artwork">
-<div class="bar"><span>Original artworks</span><button id="closeGallery">Close ×</button></div>
-<button id="photo" aria-label="Zoom into the artwork"><img alt="" id="work"><span id="loadStatus" role="status"></span></button>
+<div class="bar"><span>Immersive View</span><button id="immersiveSound" aria-pressed="false">Sound off</button><button class="shareWork" aria-label="Share this selection" title="Share link"><svg width="21" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v12h16V10h-3"/></svg></button><button id="closeGallery">Close ×</button></div>
+<button id="photo" aria-label="Toggle viewing controls"><img alt="" id="work"><span id="loadStatus" role="status"></span></button>
 <div id="caption"><h2 id="name"></h2><div id="info"></div></div>
 <nav><button id="prev">Prev</button><span id="number"></span><button id="next">Next</button><button id="zoom">Zoom +</button><a target="_blank" rel="noopener" href="/catalogue.html#collection">Catalogue</a></nav>
 </dialog>
+<dialog id="shareLink" aria-labelledby="linkTitle">
+  <div class="bar"><span>Share link</span><button id="closeShare">Close ×</button></div>
+  <h2 id="linkTitle"></h2>
+  <p>Copy a direct link to this work.</p>
+  <input id="linkText" aria-label="Link to this work" readonly>
+  <button id="copyLink">Copy link</button><span role="status" id="copyStatus"></span>
+</dialog>
 <audio id="wind" loop preload="none" src="/v2/anamnesis.mp3"></audio>
-<script src="/v2/lim-moods.js?v=3"></script><script src="/v2/flight.js?v=lim-walk-1"></script><script src="/v2/living-gold.js?v=1"></script><script src="/v2/site.js?v=off-signal-dub-1"></script><script src="/v2/collection.js?v=lim-moods-2"></script>
-<script src="/v2/reactions.js?v=lim-moods-2"></script></body></html>
+<script src="/v2/lim-moods.js?v=3"></script><script src="/v2/flight.js?v=lim-walk-1"></script><script src="/v2/living-gold.js?v=immersive-1"></script><script src="/v2/site.js?v=immersive-1"></script><script src="/v2/collection.js?v=immersive-1"></script>
+<script src="/v2/reactions.js?v=lim-moods-2"></script><script src="/v2/gallery.js?v=1"></script></body></html>
 

@@ -74,7 +74,7 @@ function mountLetter(win){
 
 const pages={
 Index:'<a href="/invocations/">INVOCATIONS</a>'+Object.keys(icons).map(btn).join('')+'<button data-action="toggle">Switch between cover and desktop</button>',
-Ellis:'<h2>Ellis Liu</h2><p>Visual artist, creative coder and world builder. I draw in graphite and gold, paint in oils and build worlds you can wander through.</p>'+link('/about/','About the artist')+btn('Contact'),
+Ellis:'<h2>Ellis Liu</h2><p>Artist and worldbuilder. I draw in graphite and gold, paint in oils and build worlds you can wander through.</p>'+link('/about/','About the artist')+btn('Contact'),
 Contact:postcard,
 'GODDESS.EXE':'<img src="../dragon.png" alt="A coiled chrome dragon" style="width:100%"><p>Enlightenment not found.</p>'+btn('Try again'),
 'Try again':'<p>Still looking. Go outside for a moment.</p>'+btn('Worlds'),
@@ -172,6 +172,8 @@ trackPicker.value=selectedTrack
 wind.src=tracks[selectedTrack].file
 let sound=false, audioRequest=0, filmSound=false
 function syncSoundUI(message){
+ el('immersiveSound').textContent=message||(sound?'Sound on':'Sound off')
+ el('immersiveSound').setAttribute('aria-pressed',String(sound))
  el('soundLabel').textContent=message||(sound?'Sound on':'Sound off')
  el('sound').setAttribute('aria-pressed',String(sound))
  el('sound').setAttribute('aria-label',message||((sound?'Mute':'Play')+' '+tracks[selectedTrack].name))
@@ -213,15 +215,17 @@ const gallery=el('gallery'),pic=el('work')
 let galleryGold=null
 function releaseGalleryGold(){galleryGold?.destroy();galleryGold=null}
 function view(step){
+ resetFullView()
  releaseGalleryGold()
  current=(current+step+works.length)%works.length;setZoom(false)
  const {title,meta,img,shape}=works[current]
  el('loadStatus').textContent='Loading artwork…';pic.style.opacity=0
  el('name').textContent=title;el('info').textContent=meta;el('number').textContent=(current+1)+' / '+works.length
  pic.alt=title+' by Ellis Liu'
- pic.onload=()=>{pic.style.opacity=1;el('loadStatus').textContent='';el('zoom').disabled=false}
+ pic.onload=()=>{pic.style.opacity=1;el('loadStatus').textContent='';el('zoom').disabled=!!fullPlayer}
  pic.onerror=()=>{el('loadStatus').textContent='This image is unavailable here. Open Catalogue to view the original.';el('zoom').disabled=true}
  pic.className=shape||'';pic.src=img
+ configureFullView(works[current])
  if(window.LivingGold?.eligible(works[current].process))galleryGold=LivingGold.attach({image:pic,parent:el('photo'),kind:works[current].process,controlsHost:el('caption')})
 }
 function openGallery(index){current=index;gallery.showModal();view(0)}
@@ -233,16 +237,25 @@ function origin(e){
 function setZoom(active){
  zoom=active;pic.style.transform='scale('+(zoom?2.35:1)+')'
  galleryGold?.setSuspended(active)
- el('zoom').textContent=zoom?'Zoom −':'Zoom +';el('photo').style.cursor=zoom?'zoom-out':'zoom-in'
- el('photo').setAttribute('aria-label',zoom?'View full artwork':'Zoom into the artwork')
+ el('zoom').textContent=zoom?'Zoom −':'Zoom +';el('photo').style.cursor=zoom?'zoom-out':'pointer'
+ el('photo').setAttribute('aria-label',zoom?'View full artwork':'Toggle viewing controls')
 }
-el('photo').onclick=e=>{if(e.detail)origin(e);setZoom(!zoom)}
+el('photo').onclick=()=>{if(zoom)setZoom(false);else toggleImmersion()}
 el('photo').onpointermove=e=>{if(zoom)origin(e)}
-gallery.onclose=()=>{releaseGalleryGold();if(el('collection').open&&current!==picked)selectItem(current)}
+gallery.onclose=()=>{
+ if(gallery.open)return
+ endImmersion()
+ resetFullView()
+ releaseGalleryGold()
+ if(shelf.open && section==='Artworks' && current!==picked && !changingRoute)selectItem(current)
+ else syncLink()
+}
 el('zoom').onclick=()=>{pic.style.transformOrigin='center';setZoom(!zoom)}
 el('prev').onclick=()=>view(-1);el('next').onclick=()=>view(1);el('closeGallery').onclick=()=>gallery.close()
 addEventListener('keydown',e=>{
+ if(el('shareLink').open)return
  if(gallery.open){
+  if(e.target.tagName==='VIDEO')return
   if(e.key==='ArrowLeft')view(-1)
   if(e.key==='ArrowRight')view(1)
   return

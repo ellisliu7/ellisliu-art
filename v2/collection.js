@@ -2,14 +2,20 @@ const media = file => '/v2/media/' + file
 const works = [
   ['Venus', '2026 · Graphite, charcoal & gold on paper · 38.5 × 56.5 cm', 'venus-art.jpg', '', 'venus'],
   ['Ganymede', '2026 · Graphite and gold acrylic on paper · 42 × 60 cm', 'ganymede-art.jpg', '', 'ganymede'],
-  ['Personal Zeitgeist', '2026 · Graphite on paper', 'personal-zeitgeist.jpg'],
+  ['ANAMNESIS', 'Ancient Temenos', 'anamnesis.jpg'],
+  ['Zeitgeist', '2026 · Graphite on paper', 'personal-zeitgeist.jpg'],
+  ['AIXBT', 'Private commission', 'aixbt.jpg'],
   ['Lemuria Awakening', '2025 · Oil & resin on canvas · Ø 80 cm', 'lemuria.jpg', 'round'],
   ['Portal of Infinite Reflections', '2025 · Oil & resin on canvas · Ø 80 cm', 'portal.jpg', 'round'],
   ['The Glitch Between Realms', '2025 · Oil & resin on canvas · Ø 80 cm', 'glitch.jpg', 'round'],
   ['Birth and Beginnings', '2024 · Oil on canvas · 46 × 46 cm', 'birth.png'],
-  ['Evolution and Growth', '2024 · Oil on canvas · 46 × 46 cm', 'evolution.jpg']
-].map(([title,meta,file,shape,process]) => ({title,meta,img:media(file),shape,process}))
+  ['Evolution and Growth', '2024 · Oil on canvas · 46 × 46 cm', 'evolution.jpg'],
+  ['Scarlet Slumber', 'Digital art', 'scarlet.jpg'],
+  ['Ebisu', 'Modern Renaissance · AVAX', 'ebisu.jpg']
+].map(([title,meta,file,shape,process]) => ({title,meta,img:media(file),shape,process,file}))
 
+works.find(work=>work.file==='lemuria.jpg').twin='/v2/media/lemuria-twin.mp4'
+works.find(work=>work.file==='aixbt.jpg').companion='/v2/media/companion.jpg'
 const movie = (title,meta,id,extra={}) => ({title,meta,id,img:media(id+'.jpg'),...extra})
 const sections = {
   Artworks:works,
@@ -54,6 +60,23 @@ const sections = {
     {title:'Void',meta:'A staring contest.',symbol:'eye',run:'Void',action:'Begin'}
   ]
 }
+
+// Link each work to a still from its room and back to the artwork.
+const temenos='https://ancienttemenos.art/'
+const rooms=[
+  ['Ancient Temenos','The foyer · Choose Venus on the left or Ganymede on the right.',2],
+  ['Temple of Venus','Ancient Temenos · Choose Venus on the left in the foyer.',0],
+  ['Ganymede’s Cave','Ancient Temenos · Choose Ganymede on the right in the foyer.',1]
+]
+for(const [i,[title,meta,art]] of rooms.entries()){
+  works[art].cross=[title+' →','Worlds',sections.Worlds.length]
+  sections.Worlds.push({title,meta,img:media(['temenos-foyer.jpg', 'temple-of-venus.jpg', 'ganymedes-cave.jpg'][i]),url:temenos,action:'Enter Ancient Temenos',cross:['See '+works[art].title,'Artworks',art]})
+}
+works[4].cross=['Ubikistan →','Worlds',0]
+sections.Worlds[0].cross=['See AIXBT','Artworks',4]
+sections.Films[1].cross=['Meet the cast →','Worlds',0]
+sections.Films[5].cross=['Enter the journey →','Worlds',2]
+
 const shelf=el('collection'), display=el('display'), actions=el('actions'), choices=el('choices')
 let section, picked, playing, variant
 const ordinal=n=>String(n).padStart(2,'0')
@@ -172,7 +195,19 @@ function preview(item){
     holder.onclick=()=>actions.firstElementChild.click()
   }
 }
+function revealChoice(active){
+  if(!shelf.open || !active)return
+  if(getComputedStyle(choices).display!=='flex'){
+    active.scrollIntoView({block:'nearest',inline:'nearest'})
+    return
+  }
+  const offset=active.getBoundingClientRect().left-choices.getBoundingClientRect().left
+  const left=choices.scrollLeft+offset+(active.offsetWidth-choices.clientWidth)/2
+  choices.scrollTo({left,behavior:motion.matches?'instant':'smooth'})
+}
+window.addEventListener('resize',()=>revealChoice(choices.children[picked]))
 function selectItem(index){
+  resetSelection()
   const list=sections[section]
   picked=(index+list.length)%list.length
   const item=list[picked]
@@ -183,10 +218,9 @@ function selectItem(index){
   el('selectedMeta').textContent=item.meta
   el('position').textContent=ordinal(picked+1)+' / '+ordinal(list.length)
   Array.from(choices.children).forEach((entry,i)=>entry.setAttribute('aria-pressed',i===picked))
-  const active=choices.children[picked]
-  if(shelf.open)active.scrollIntoView({block:'nearest'})
   actions.replaceChildren()
-  if(section==='Artworks')control(actions,window.LivingGold?.eligible(item.process)?'Explore living gold':'View larger',()=>openGallery(picked))
+  if(section==='Artworks')control(actions,'Immersive View',()=>openGallery(picked))
+  if(section==='Artworks')configureSelection(item)
   if(item.clips?.length>1)item.clips.forEach((_,i)=>{
     const jump=control(actions,ordinal(i+1),()=>startMovie(item,i))
     jump.setAttribute('aria-label','Play clip '+(i+1))
@@ -194,8 +228,8 @@ function selectItem(index){
   })
   if(item.url)control(actions,item.action,null,item.url)
   if(item.more)control(actions,item.more[0],null,item.more[1])
-  if(item.process)control(actions,item.process==='temenos'?'See film':'In the studio',()=>openCollection('Films',sections.Films.findIndex(f=>f.id===item.process)))
-  if(item.cross)control(actions,item.cross[0],()=>openCollection(item.cross[1],item.cross[2]))
+  if(item.process)control(actions,item.process==='temenos'?'See film':'Studio film',()=>openCollection('Films',sections.Films.findIndex(f=>f.id===item.process)))
+  if(item.cross)control(actions,item.cross[0],()=>followWork(item.cross))
   if(item.alternate)control(actions,'Switch to 2D',e=>swapStyle(item,e.currentTarget))
   if(item.poster)control(actions,'View poster',e=>{
     const button=e.currentTarget
@@ -215,11 +249,16 @@ function selectItem(index){
     else show(item.run)
   })
   preview(item)
+  revealChoice(choices.children[picked])
   resident.visit(item)
+  syncLink()
 }
 function openCollection(name,index=0){
   const focusHere=!!actions.contains(document.activeElement)
   section=name
+  shelf.dataset.section=name
+  const useStrip=name!=='Experiments'
+  shelf.classList.toggle('thumbnail-strip',useStrip)
   if(!shelf.open){
     archiveFX.cue('pearl',.13,.78)
     aim=portalR=0;aperture(0,0,0)
@@ -230,17 +269,19 @@ function openCollection(name,index=0){
   choices.replaceChildren()
   sections[name].forEach((item,i)=>{
     const row=control(choices,'',()=>selectItem(i))
+    row.setAttribute('aria-label',item.title)
     const title=document.createElement('span')
     title.textContent=item.title
     const thumb=visual(item.thumb?{img:item.thumb}:item)
     thumb.classList.add('thumb')
-    if(thumb.tagName==='IMG')thumb.loading='lazy'
+    if(thumb.tagName==='IMG')thumb.loading=useStrip?'eager':'lazy'
+    if(item.file==='scarlet.jpg')row.classList.add('digital-start')
     row.append(thumb,title)
   })
   const extra=name==='Films'?['YouTube','https://youtube.com/@ancienttemenos']:name==='Artworks'?['Catalogue','/catalogue.html#collection']:null
   el('browse').querySelector('a')?.remove()
   if(extra)control(el('browse'),extra[0],null,extra[1])
-  choices.scrollTop=0
+  choices.scrollTo(0,0)
   selectItem(index)
   if(focusHere)display.querySelector('button')?.focus({preventScroll:true})
 }
@@ -258,8 +299,10 @@ shelf.addEventListener('keydown',e=>{
   }
 })
 shelf.onclose=()=>{
+  resetSelection()
   if(shelf.open)return
   resident.leave()
+  syncLink()
   releasePreviewGold()
   releasePlayer()
   display.replaceChildren()
@@ -457,4 +500,3 @@ const resident=(()=>{
     leave(){dock();stop();turns=0;pose(0)}
   }
 })()
-
