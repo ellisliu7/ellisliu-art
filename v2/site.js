@@ -161,7 +161,7 @@ function zen(quiet){
 }
 el('hide').onclick=()=>zen(!el('desk').inert)
 el('seal').onclick=()=>{
- stamp++;el('seal').textContent=stamp
+ stamp++;if(stamp>1)el('seal').textContent=stamp
  if(stamp===7){
    stamp=0;el('seal').textContent='刘';show('Room 007')
    if(!trace)el('windows').querySelector('p').textContent='The dragon left a door open. And a very long receipt.'
@@ -180,13 +180,38 @@ document.addEventListener('click',e=>{
  }
 })
 const wind=el('wind')
-const soundtrack={name:'TEMPLE CIRCUIT',volume:.36}
+const mixes={
+ night:{name:'Temple Circuit · After Hours',volume:.308,file:'/v2/after-hours.mp3',bpm:120,beat:.024},
+ original:{name:'Temple Circuit',volume:.36,file:'/v2/temple-circuit.mp3',bpm:118,beat:.42}
+}
+const mixPicker=el('mixPicker')
+const previewMix=new URLSearchParams(location.search).get('mix')
+mixPicker.value=previewMix==='original'?'original':'night'
+// Audition each mix at the cue used in its corresponding teaser, then loop the full track.
+function cueTeaser(){
+ if(new URLSearchParams(location.search).get('start')==='0')return
+ wind.currentTime=mixPicker.value==='original'?29.263:15.786
+}
+let soundtrack=mixes[mixPicker.value]
+wind.src=soundtrack.file
+cueTeaser()
+mixPicker.onchange=()=>{
+ const active=sound
+ muteSound()
+ soundtrack=mixes[mixPicker.value]
+ wind.src=soundtrack.file
+ wind.load()
+ cueTeaser()
+ if(active)playSound()
+ else syncSoundUI()
+}
 try{localStorage.removeItem('ellis-soundtrack')}catch{}
 let sound=false, audioRequest=0, filmSound=false
 function syncSoundUI(message){
  el('immersiveSound').textContent=message||(sound?'Sound on':'Sound off')
  el('immersiveSound').setAttribute('aria-pressed',String(sound))
- el('soundLabel').textContent=message||(sound?'Sound on':'Sound off')
+ el('sound').title=(sound?'Mute ':'Play ')+soundtrack.name
+ el('soundLabel').textContent=message||(sound?'Mute':'Play')
  el('sound').setAttribute('aria-pressed',String(sound))
  el('sound').setAttribute('aria-label',message||((sound?'Mute':'Play')+' '+soundtrack.name))
 }

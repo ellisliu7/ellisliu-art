@@ -37,7 +37,10 @@ function limMoods(host,wake){
    const d=Math.hypot(dx,dy)||1
    fleeX=clamp(px+dx/d*155-34,8,Math.max(8,innerWidth-76))
    fleeY=clamp(py+dy/d*155-34,36,Math.max(36,innerHeight-85))
-   if(which==='steal'){lastGrab=t;turns=0}
+   if(which==='steal'){
+    lastGrab=t;turns=0
+    host.dispatchEvent(new CustomEvent('limdelivery',{detail:{x:px,y:py}}))
+   }
    else lastFlee=t
   }
   paint(mode);wake()
@@ -54,7 +57,7 @@ function limMoods(host,wake){
   if(dist<18)return
   const elapsed=t-lastAt
   if(t-turnTime>800){turns=0;dir=0}
-  if(Math.abs(dx)>24){
+  if(Math.abs(dx)>=17){
    const sign=Math.sign(dx)
    if(dir&&sign!==dir&&elapsed<420)turns++
    dir=sign;turnTime=t
@@ -88,9 +91,9 @@ function limMoods(host,wake){
    tilt=Math.sin(elapsed/70)*Math.max(0,1-elapsed/550)*(mode==='grumpy'?12:7)
    lift=Math.max(0,Math.sin(elapsed/90))*Math.max(0,1-elapsed/500)*5
   }else if(mode==='dance'){
-   const temple=templePlaying(),beat=temple?60000/118:750
+   const temple=templePlaying(),beat=temple?60000/soundtrack.bpm:750
    // Audio clock locks the animation to the actual kick grid, even after seeking or buffering.
-   const beatTime=temple?(wind.currentTime-.42)*1000:elapsed
+   const beatTime=temple?(wind.currentTime-soundtrack.beat)*1000:elapsed
    const phase=beatTime/beat*Math.PI*2
    pose=[1,5,2,0][((Math.floor(beatTime/(beat/2))%4)+4)%4];
    const gentle=motion.matches
