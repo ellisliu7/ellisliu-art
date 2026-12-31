@@ -100,13 +100,3 @@ body.wander main,body.wander header{pointer-events:none;opacity:0;transition-dur
   #note {margin-top:8px}
   #calendar {font-size:12px}
 }
-
-/* Falling gold is a separate, noninteractive layer. Keep the numbered
-   button active even when the Motion controls recede. */
-#starThread{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;mix-blend-mode:screen}
-#visit #trailStar{position:absolute;inset:0 auto auto 0;width:54px;height:54px;touch-action:none;pointer-events:auto;cursor:pointer}
-#visit #trailStar:focus-visible{outline:1px solid #fff1c2;outline-offset:0}
-#visit.hintStars #guide:after{content:'Tap the glowing number to find another painting';display:block;font-size:13px;line-height:1.6;color:#f7d79e}
-@media(max-height:710px) and (orientation:portrait){
- #visit.hintStars #guide{bottom:max(calc(3.6svh + 49px),calc(env(safe-area-inset-bottom) + 49px))}
-}

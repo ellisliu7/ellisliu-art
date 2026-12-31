@@ -59,7 +59,10 @@ void main(){
  gold+=vec3(1.,.83,.53)*spec*(.087+.36*vein);
  float recess=(1.-smoothstep(.09,.37,length((q-.5)*vec2(.85,1.))))*(1.-smoothstep(.03,.4,length(grad)));
  gold*=1.-.29*wash*recess;
- float alpha=a.a*opacity;
+ // Exclude colour leaking past the transparent margin when a lower
+ // mip level is in use. All nine extracts have a clear two texel rim.
+ vec2 rim=min(q,1.-q)*vec2(406.,574.);
+ float alpha=a.a*opacity*smoothstep(.15,2.,min(rim.x,rim.y));
  gl_FragColor=vec4(gold*alpha,alpha);
 }`;
 export function hang({room,uniforms,sky,wake}){

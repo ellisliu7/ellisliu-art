@@ -1,10 +1,9 @@
 // Public entrance and the new A4 room. No collector materials or commerce.
-import {hang} from './nine.mjs?v=threads1';
-import {constellation} from './constellation.mjs?v=goldcode1';
+import {hang} from './nine.mjs?v=still1';
 import * as T from './shared/lib/three.module.min.js';
 import {vertex,pigment} from './shared/sphere.mjs?v=dec28a';
-import {A,R,clamp,smooth,horizon,ofDate,flowTime,PERIOD,canvas,still,distant,about,V,camera,uniforms,sunlight,fog} from './charcoal.mjs?v=dec28a';
-import {brushSound} from './dome-sound.mjs?v=dec28a';
+import {A,R,clamp,smooth,flowTime,PERIOD,canvas,still,distant,about,V,camera,uniforms,sunlight,fog} from './charcoal.mjs?v=dec28a';
+import {sameSky} from './same-sky.mjs?v=1';
 const $=id=>document.getElementById(id), D=document, body=D.body;
 const hero=$('still').querySelector('img');
 const visit=$('visit'), pad=$('move'), button=$('enter');
@@ -52,8 +51,7 @@ async function openSky(){
    '\n#undef main\nvoid main(){paintEntry();gl_FragColor*=entryLight;}';
  const painting=panel(entryInk,{...u,entryLight:firstLight},true);
  const nine=hang({room,uniforms,sky:u,wake});
- const star=$('trailStar');
- const trail=constellation({paintings:nine.paintings,visit,pad,star,turn:face,model:()=>vault,wake});
+ const sight=V(),bearing=V(),right=V();
  // Load small derivatives after the first sky frame. The countdown does not wait for them.
  const preload=()=>{if(!lost)nine.load()};
  if('requestIdleCallback' in window)requestIdleCallback(preload,{timeout:2000});
@@ -61,7 +59,10 @@ async function openSky(){
 
  const mistInk=`varying vec2 vUv;uniform sampler2D ink;uniform float amount;
  void main(){vec2 p=vUv-.5;vec4 g=texture2D(ink,vUv,1.15);
- float a=g.a*amount*(1.-smoothstep(.25,.59,length(p)));
+ // The three distant veils have pigment right at their side edges.
+ // Let the pigment disappear into air before its supporting plane ends.
+ float feather=1.-smoothstep(.385,.498,max(abs(p.x),abs(p.y)));
+ float a=g.a*amount*feather*(1.-smoothstep(.25,.59,length(p)));
  gl_FragColor=vec4(g.rgb*a*vec3(1.25,1.17,1.08),a*.65);}`;
  // The three existing public veils reappear in different depths. None is a distributable painting.
  const directions=[
@@ -118,16 +119,12 @@ async function openSky(){
  const lunarFace=new T.Quaternion().setFromEuler(new T.Euler(12*R,-59*R,0,'YXZ'));
  const lunarAnchor=V(0,0,-8.1).applyQuaternion(lunarFace),viewRay=V();
 
- const audioSky={sun:{alt:0}}, audioSource={position:V(0,0,-3.3),lit:0};
  let updated=-1;
  function updateSky(ms){
-   const date=new Date(),s=SKY.sky(date),time=A.MakeTime(date),gst=A.SiderealTime(time);
+   const date=new Date(),s=SKY.sky(date);
    sunlight();
    advanceSky(+date);
    u.phase.value=A.MoonPhase(date)*R;
-   const sun=ofDate(A.Body.Sun,time);
-   audioSky.sun.alt=horizon(sun.ra,sun.dec,gst).alt;
-   audioSource.lit=.5-.5*Math.cos(u.phase.value);
    vault.rotation.y=-s.moon.ra*R;
    s.stars.forEach((star,i)=>{
      const a=(star.ra-s.stars[s.moon.lodge.i].ra)*R;
@@ -167,8 +164,10 @@ async function openSky(){
    const target=new T.Quaternion().setFromEuler(angle.set(pitch,yaw,0,'YXZ'));
    if(tracking)anchor(target);
    const distance=eye.angleTo(target);
-   focusTurn={from:eye.clone(),elapsed:0,duration:clamp(.36+.46*distance,.36,.8)};
-   reveal();wake();
+   focusTurn={from:eye.clone(),elapsed:0,duration:clamp(.64+.49*distance,.72,1.54)};
+   if(still.matches){eye.copy(target);focusTurn=null}
+   if(!visit.classList.contains('quiet'))reveal();
+   wake();
  }
  function interruptTurn(){
    if(!focusTurn)return;
@@ -241,14 +240,12 @@ async function openSky(){
      uniforms.uW.value[i+1].copy(p.position);
    }
    const change=nine.show({camera,t,f,short,dt,calm,scale,origin:painting.position});
-   if(active&&(!pointers.size||moved))trail.update(camera,w,h,ms,calm,f<.94||!!focusTurn);
    firstLight.value=1.-change;
    painting.visible=firstLight.value>.001;
    for(const {p} of ghosts){
      p.material.uniforms.amount.value*=1.-change;
      p.visible=p.material.uniforms.amount.value>.001;
    }
-   audioSource.position.copy(nine.source||painting.position);
    uniforms.uT.value=flowTime(new Date())/PERIOD*tau+.05*Math.sin(t/24);
  }
  function draw(ms){
@@ -264,14 +261,19 @@ async function openSky(){
    r.clear();r.render(screen,quadCam);r.render(room,camera);
    if(lost)return;
    if(!started){started=true;body.classList.add('lit');canvas.classList.add('painted');button.hidden=false;requestAnimationFrame(size);if(new URLSearchParams(location.search).has('sky'))requestAnimationFrame(()=>enter(false))}
-   if(audio)brushSound.update({listener:camera,paintings:[audioSource],alignment:strength,sky:audioSky});
+   if(score.playing&&active&&nine.source){
+     bearing.copy(nine.source).sub(camera.position).normalize();
+     right.set(1,0,0).applyQuaternion(camera.quaternion);
+     score.light(camera.getWorldDirection(sight).dot(bearing),right.dot(bearing));
+   }
    if(!still.matches||tracking||pointers.size)wake();
  }
  function wake(){if(!frame&&!lost)frame=requestAnimationFrame(safeDraw)}
  function safeDraw(ms){try{draw(ms)}catch(error){console.error(error);fallback()}}
  const info=$('guide'), back=$('back'), sound=$('sound'), motion=$('motion');
  const manualHint=mobile?'Drag to look · Pinch to travel':'Drag to look · Scroll to travel';
- let idle,guideTimer,standby,audio=false;
+ const score=sameSky(sound,guide,wake);
+ let idle,guideTimer,standby;
  function guide(text){
    info.textContent=text;info.classList.remove('gone');clearTimeout(guideTimer);
    guideTimer=setTimeout(()=>info.classList.add('gone'),5800);
@@ -302,26 +304,18 @@ async function openSky(){
  }
  function leave(){
    if(!active)return;
-   active=false;trail.reset();focusTurn=null;endMotion();pointers.clear();
+   active=false;focusTurn=null;endMotion();pointers.clear();
    yaw=pitch=0;goal.set(0,0,0);aim.set(0,0);
    visit.hidden=true;body.classList.remove('wander');clearTimeout(idle);
    document.querySelector('header').inert=false;document.querySelector('main').inert=false;
-   if(audio){audio=false;brushSound.disable();soundUI()}
+   score.stop();
    button.focus({preventScroll:true});measure();wake();
  }
  button.onclick=()=>enter(true);back.onclick=leave;
  $('skyReminder').onclick=()=>{leave();window.showReminder()};
 
  $('homeView').onclick=()=>{center();reveal()};
- function soundUI(){sound.setAttribute('aria-pressed',String(audio));sound.querySelector('span').textContent=audio?'Sound on':'Sound off'}
- sound.onclick=async()=>{
-   reveal();sound.disabled=true;
-   try{
-     if(audio){audio=false;await brushSound.disable()}
-     else{await brushSound.enable();if(!active){await brushSound.disable();return}audio=true;brushSound.paper(audioSource.position,0)}
-   }catch{audio=false;guide('Sound is unavailable here.')}
-   finally{sound.disabled=false;soundUI();wake()}
- };
+ sound.onclick=()=>{reveal();score.toggle()};
  const sample=new T.Quaternion(),basis=new T.Quaternion(),level=new T.Quaternion(),head=new T.Quaternion();
  const deviceEuler=new T.Euler(0,0,0,'YXZ'),stand=new T.Quaternion().setFromAxisAngle(V(1,0,0),-Math.PI/2);
  const up=V(0,1,0),z=V(0,0,1),turn=new T.Quaternion();
@@ -410,10 +404,8 @@ async function openSky(){
    pad.setPointerCapture(e.pointerId);if(pointers.size===1)moved=false;
    else moved=true;
  }
- // A drag starting on the number is still a normal drag. Capture on the pad
- // so a slight movement of the phone cannot carry the number out from under a tap.
- pad.onpointerdown=star.onpointerdown=e=>{
-   if(e.button===0)startPoint(e,{x:e.clientX,y:e.clientY,star:e.currentTarget===star});
+ pad.onpointerdown=e=>{
+   if(e.button===0)startPoint(e,{x:e.clientX,y:e.clientY});
  };
  window.addEventListener('pointermove',e=>{
    if(!started||about.open||lost)return;
@@ -433,15 +425,12 @@ async function openSky(){
    if(pointers.size===2){travel((gap()-d)*.006);return}
    const k=2.06/Math.max(340,Math.min(w,h));
    look(dx*k,dy*k);
-   if(audio)brushSound.paper(audioSource.position,0);
  },{passive:true});
  function lift(e){
    if(press?.id===e.pointerId){press=null;if(e.type==='pointerup'&&!active)enter();return}
-   const start=pointers.get(e.pointerId);
    if(!pointers.delete(e.pointerId)||!active)return;
    wake();
    if(!moved&&e.type==='pointerup'){
-     if(start.star){trail.follow();return}
      const rect=canvas.getBoundingClientRect();
      const point=nine.pick(camera,e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.height,e.pointerType==='mouse'?14:24);
      if(point)face(point);
@@ -464,7 +453,7 @@ async function openSky(){
    const keys={ArrowRight:()=>look(-.125,0),ArrowLeft:()=>look(.125,0),ArrowUp:()=>look(0,.1),ArrowDown:()=>look(0,-.1),Escape:leave,Home:center,'+':()=>travel(.18),'=':()=>travel(.18),'-':()=>travel(-.18),w:()=>travel(.18),s:()=>travel(-.18)};
    if(Object.hasOwn(keys,e.key)){e.preventDefault();keys[e.key]()}
  });
- D.addEventListener('visibilitychange',()=>{if(audio)brushSound.pause(D.hidden);relock=tracking;updated=last=hazeAt=-1;wake()});
+ D.addEventListener('visibilitychange',()=>{if(D.hidden)score.stop(true);relock=tracking;updated=last=hazeAt=-1;wake()});
  setInterval(()=>{if(still.matches&&!D.hidden){updated=-1;wake()}},60000);
  addEventListener('pagehide',leave);
  D.documentElement.addEventListener('pointerleave',()=>aim.set(0,0));

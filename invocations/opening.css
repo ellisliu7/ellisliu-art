@@ -42,7 +42,10 @@ h1{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:
 /* The silhouette, worn places and isolated grains are all fixed on the same
    transparent plate. The warm air behind them drifts a little more slowly. */
 #name{position:relative;display:block;aspect-ratio:652/105}
-#name::before{content:"";position:absolute;inset:-88% -15%;opacity:.91;background:
+#name::before{
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);
+ mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);
+ content:"";position:absolute;inset:-88% -15%;opacity:.91;background:
  radial-gradient(ellipse at 55% 52%,#ffc57623,transparent 64%),
  radial-gradient(ellipse at 21% 59%,#ffbd6510,transparent 42%);
  transform:translate(var(--sx,0px),var(--sy,0px))}
