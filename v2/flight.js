@@ -1,7 +1,7 @@
 const el=id=>document.getElementById(id), stage=el('stage'), motion=matchMedia('(prefers-reduced-motion:reduce)')
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),rand=Math.random,PI=Math.PI,tau=2*PI
 let w,h,eye,rad,scale,inside=false,changing=false,px=0,py=0,aim=0,portalR=0,portalX=0,portalY=0,focusX=0,focusY=0
-let pending=[],pearl=null,drift=null,points=[],bursts=[],following=false,clock=0
+let pending=[],pearl=null,drift=null,bursts=[],following=false,clock=0
 const dust=el('dust').getContext('2d'), ink=el('flight').getContext('2d'),head=new Image()
 head.src='/v2/head.png'
 function size(){
@@ -67,8 +67,7 @@ function enter(skip=false){
 }
 function leave(){
  if(changing)return
- if(window.starFlight?.drawing){starFlight.finish();return}
- if(el('room').classList.contains('feeding'))zen(false)
+ el('pearls').hidden=false
  closeAll();inside=false;stage.classList.remove('in');stage.dispatchEvent(new Event('archivechange'));el('room').inert=true;el('cover').inert=false
  el('home').querySelector('span').textContent='Forbidden Archive'
  el('drawing').style.transform='';pending=[];pearl=drift=null;el('enter').focus({preventScroll:true})
@@ -96,25 +95,16 @@ el('feed').onpointermove=e=>{
  if(e.pointerType==='mouse'&&!motion.matches)drift={...goal(e),end:clock+2.1}
 }
 el('feed').onclick=e=>{
- if(window.starFlight?.drawing)return
- if(points.length+pending.length+(pearl?1:0)>=7)return
- if(!points.length&&!pending.length&&!pearl&&!el('desk').inert){el('room').classList.add('feeding');zen(true)}
+ if(pending.length>=12)return
+ el('pearls').hidden=true
  const item=e.detail?goal(e):{x:w*(.29+rand()*.49),y:h*(.4+rand()*.29)}
  if(pearl)pending.push(item);else pearl=item
  if(motion.matches){eat();ink.canvas.dataset.static='0'}
 }
 function eat(){
  const p=pearl;pearl=pending.shift()||null;sparks(p.x,p.y)
- if(points.length<6)archiveFX.cue('pearl',.22,.91+points.length*.035)
- points.push([p.x/w,p.y/h]);drift=null
- if(points.length===7){saveTrace(points);starFlight.begin()}
- updateCount()
-}
-function updateCount(){
- const a=['Tap to feed the dragon','Six more. He insists.','He’s still hungry.','Crunchy.','He’s writing…','Two more pearls.','One last pearl.']
- el('hint').textContent=points.length===7?'He’s tracing your stars…':a[points.length]
- el('count').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i<points.length?'fed':'')+'"></i>').join('')
- el('count').setAttribute('aria-label',points.length+' of 7 pearls')
+ archiveFX.cue('pearl',.22,.94+.15*(1-p.y/h))
+ drift=null
 }
 const tile=document.createElement('canvas');tile.width=72;tile.height=92
 const ctx=tile.getContext('2d')
@@ -130,16 +120,14 @@ let facing=1,tilt=0
 function paintDragon(t,delta){
  ink.clearRect(0,0,w,h)
  const lead=worm[0],s=scale
- const guide=starFlight.target(t)
- const chase=guide||pearl||(drift&&drift.end>t?drift:null)
+ const chase=pearl||(drift&&drift.end>t?drift:null)
  const dest=chase||{x:w*(.54+.29*Math.sin(.55*t)),y:h*(.56+.143*Math.sin(1.16*t+.8))}
  const dx=dest.x-lead.x,dy=dest.y-lead.y,dist=Math.hypot(dx,dy)
  if(Math.abs(dx)>18*s)facing=Math.sign(dx)
  tilt+=(clamp(Math.atan2(dy,Math.abs(dx)+9),-.72,.72)-tilt)*.09*delta
  const maxStep=pearl?Math.max(13*s,dist*.072):(chase?6.5:4.4)*s
  const portion=Math.min(.68,Math.min(pearl ? .17 : .073,maxStep/(dist||1))*delta)
- if(guide){lead.x=guide.x;lead.y=guide.y}else{lead.x+=dx*portion;lead.y+=dy*portion}
- starFlight.paint(ink,t)
+ lead.x+=dx*portion;lead.y+=dy*portion
  if(pearl&&dist<50*s)eat()
  for(let i=1;i<worm.length;i++){
    const p=worm[i],prev=worm[i-1]
@@ -208,7 +196,7 @@ function tick(now){
  last=now
  if(!motion.matches)clock+=Math.min(.04,dt/1000)
  if(!motion.matches)motes(clock);else dust.clearRect(0,0,w,h)
- if(inside&&window.starFlight&&document.body.dataset.scene!=='night'){paintDragon(clock,Math.min(6,dt/16.67));if(head.naturalWidth&&motion.matches)ink.canvas.dataset.static="1";return}
+ if(inside&&document.body.dataset.scene!=='night'){paintDragon(clock,Math.min(6,dt/16.67));if(head.naturalWidth&&motion.matches)ink.canvas.dataset.static="1";return}
  if(!changing&&(aim||portalR)){
    portalX+=(focusX-portalX)*.21;portalY+=(focusY-portalY)*.21
    portalR+=(aim-portalR)*.14
@@ -216,4 +204,4 @@ function tick(now){
    aperture(portalX,portalY,portalR)
  }
 }
-size();updateCount();addEventListener('resize',size);requestAnimationFrame(tick)
+size();addEventListener('resize',size);requestAnimationFrame(tick)

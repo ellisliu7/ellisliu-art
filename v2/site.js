@@ -94,15 +94,9 @@ Contact:postcard,
 'GODDESS.EXE':'<img src="../dragon.png" alt="A coiled chrome dragon" style="width:100%"><p>Enlightenment not found.</p>'+btn('Try again'),
 'Try again':'<p>Still looking. Go outside for a moment.</p>'+btn('Worlds'),
 Void:'<div class="void"></div><p>The void is staring back.</p><button data-action="blink">Continue staring</button>',
-'Room 007':'<h2>Room 007</h2><p>He kept a record of every pearl you fed him.</p>'+btn('Ink memory')+link('https://ancienttemenos.art/','A door left unlocked'),
-'Ink memory':''}
+'Room 007':'<h2>Room 007</h2><button data-action="start">Feed the dragon</button>'+link('https://ancienttemenos.art/','Enter Ancient Temenos')}
 el('desk').innerHTML=Object.entries(icons).map(([t,path])=>'<button data-open="'+t+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg><span>'+t+'</span></button>').join('')
-let z=10,stamp=0,trace=null
-try{trace=JSON.parse(localStorage.getItem('archive.ink.v2'))}catch{}
-function saveTrace(data){
- trace=data.slice()
- try{localStorage.setItem('archive.ink.v2',JSON.stringify(trace))}catch{}
-}
+let z=10,stamp=0
 const panes=()=>[...el('windows').children]
 function place(win,x,y){
  const top=stage.offsetTop
@@ -113,12 +107,9 @@ function closeAll(){el('windows').replaceChildren();el('gallery').close();el('co
 function show(t){
  if(changing)return
  if(Object.hasOwn(sections,t)){openCollection(t);return}
- if(window.starFlight?.drawing)return
  if(t==='Room 007')archiveFX.cue('veil',.18,.86)
- if(t==='Room 007')pages[t]='<h2>Room 007</h2><p>'+(trace?'The dragon kept your constellation.':'The dragon draws with pearls. Give him seven.')+'</p>'+(trace?'<button data-open="Ink memory">See my constellation</button>':'<button data-action="start">Feed the dragon</button>')+link('https://ancienttemenos.art/','A door left unlocked')
- if(t==='Ink memory'){closeAll();if(trace)starFlight.recall();else enter();return}
  let win=panes().find(p=>p.dataset.name===t)
- if(innerWidth<700||t==='Room 007'||t==='Ink memory'){closeAll();win=null}
+ if(innerWidth<700||t==='Room 007'){closeAll();win=null}
  if(!win){
   win=document.createElement('article');win.className='win';win.dataset.name=t;win.setAttribute('aria-label',t)
   win.innerHTML='<div class="bar">'+t+'<button aria-label="Close">×</button></div><div class="inside">'+pages[t]+'</div>'
@@ -139,7 +130,6 @@ function show(t){
  win.style.zIndex=++z;win.querySelector('button').focus({preventScroll:true})
 }
 function zen(quiet){
- if(!quiet)el('room').classList.remove('feeding')
  el('room').classList.toggle('quiet',quiet);el('desk').inert=quiet
  el('hide').textContent=quiet?'Show icons':'Hide icons';el('hide').setAttribute('aria-pressed',quiet)
 }
@@ -266,7 +256,7 @@ gallery.onclose=()=>{
 el('zoom').onclick=()=>{pic.style.transformOrigin='center';setZoom(!zoom)}
 el('prev').onclick=()=>view(-1);el('next').onclick=()=>view(1);el('closeGallery').onclick=()=>gallery.close()
 addEventListener('keydown',e=>{
- if(el('memory')?.open||el('secretDispatch')?.open||el('shareLink').open || el('workLetter').open)return
+ if(el('secretDispatch')?.open||el('shareLink').open || el('workLetter').open)return
  if(gallery.open){
   if(e.target.tagName==='VIDEO')return
   if(e.key==='ArrowLeft')view(-1)
@@ -275,7 +265,6 @@ addEventListener('keydown',e=>{
  }
  if(el('collection').open)return
  if(e.key==='Escape'){
-  if(window.starFlight?.drawing){starFlight.finish();return}
   const top=panes().sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
   if(top)top.remove()
   else if(inside)leave()

@@ -1,9 +1,7 @@
-#skyReminder{color:#ffe2ab;letter-spacing:.005em;font-size:14px}
-#skyReminder:hover{color:white}
-@media(max-width:500px){#visit #skyReminder{font-size:12px}#topline .actions{gap:8px}}
+#visit #skyReminder{display:inline-flex;align-items:center;gap:7px;color:#ffdfa4;white-space:nowrap;font-size:clamp(11px,3.1vw,14px)}
+#visit #skyReminder:hover{color:white}
+@media(max-width:500px){#topline .actions{gap:8px}}
 #reminder.arrival{outline:1px solid #e5bb6b90;outline-offset:6px}
-#carry{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-items:center;background:radial-gradient(ellipse,#0808169c,transparent 75%)}
-#carry svg{width:min(83vw,67dvh);height:auto;overflow:visible;filter:drop-shadow(0 0 5px #ff9b28)}
 @media(max-width:360px){#visit #skyReminder{letter-spacing:-.04em;font-size:11px}}
 #visit #motion:not([hidden])[aria-pressed="false"]{border:1px solid #d8b77d9c;background:#0b0a0ac9;color:#ffdd9f;padding:0 13px;border-radius:3px}
 #visit #motion span{display:inline}

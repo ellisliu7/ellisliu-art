@@ -53,7 +53,7 @@ el('night').addEventListener('touchend',e=>{
  if(Math.abs(x)>46&&Math.abs(x)>1.4*Math.abs(y)){e.preventDefault();showGate(gate+(x<0?1:-1))}
 },{passive:false})
 function switchScene(to,event){
- if(window.starFlight?.drawing||changing||to===scene())return
+ if(changing||to===scene())return
  const ticket=++sceneTicket
  passage?.skipTransition()
  const root=document.documentElement

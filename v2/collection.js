@@ -56,8 +56,7 @@ const sections = {
   Experiments:[
     movie('UBIK Player One','Two animation styles · 0:12','player',{alternate:'flat'}),
     movie('Persephone','Motion study · 0:05','persephone'),
-    {title:'Feed the dragon',meta:'Place seven pearls in the sky.',img:'/v2/temple.png',run:'feed',action:'Enter the sky'},
-    {title:'Ink memory',meta:'A glyph drawn from the path of seven pearls.',symbol:'ink',run:'Ink memory',action:'Reveal glyph'},
+    {title:'Feed the dragon',meta:'Tap the sky to feed the dragon.',img:'/v2/temple.png',run:'feed',action:'Enter the sky'},
     {title:'GODDESS.EXE',meta:'Enlightenment utility · Experimental build',img:'/dragon.png',run:'GODDESS.EXE',action:'Run'},
     {title:'Void',meta:'A staring contest.',symbol:'eye',run:'Void',action:'Begin'}
   ]
@@ -94,9 +93,7 @@ function visual(item){
   if(item.symbol){
     const wrap=document.createElement('span')
     wrap.className='symbol'
-    const marks=item.symbol==='ink'
-      ? '<circle cx="50" cy="50" r="45" stroke-width=".4"/><path fill="currentColor" stroke="none" d="M19 51Q60 26 71 20Q39 42 19 51 M71 20Q43 86 34 79Q45 76 71 20 M34 79Q34 56 52 48Q29 47 34 79 M28 34Q59 42 79 64Q59 31 28 34 M62 48Q58 69 36 72Q52 71 62 48"/><circle cx="74" cy="74" r="2"/>'
-      : '<path d="M4 50 Q50 3 96 50 Q50 97 4 50Z"/><circle cx="50" cy="50" r="23"/><circle fill="currentColor" r="7" cx="50" cy="50"/>'
+    const marks='<path d="M4 50 Q50 3 96 50 Q50 97 4 50Z"/><circle cx="50" cy="50" r="23"/><circle fill="currentColor" r="7" cx="50" cy="50"/>'
     wrap.innerHTML='<svg aria-hidden="true" viewBox="0 0 100 100" stroke="currentColor" stroke-width="1.5" fill="none">'+marks+'</svg>'
     return wrap
   }

@@ -80,7 +80,7 @@
     <h2 data-title="INVOCATIONS">INVOCATIONS</h2>
     <p class="limMessage">I hid paintings in the sky.<br>Can you find them all?</p>
     <time datetime="2027-01-11T11:11:00+07:00">11 JAN 2027 &nbsp;·&nbsp; 11:11 AM BANGKOK</time>
-    <a class="limBreak" href="/invocations/?remind">Get an opening reminder <span aria-hidden="true">↗</span></a>
+    <a class="limBreak" href="/invocations/?remind"><svg aria-hidden="true" width="23" height="20" viewBox="0 0 26 22" fill="none" style="width:23px;height:20px;transform:rotate(-8deg);flex:none;overflow:visible"><g stroke="#efcb87" stroke-width="1.15" stroke-linejoin="round"><rect x="1.5" y="3.7" width="23" height="15.3" rx="1.1" fill="#33261b"/><path d="m2 18 9-7m13 7-9-7" stroke="#b39869"/><path d="m2 4.5 11 8 11-8" fill="#52402a"/></g><circle cx="13" cy="12.2" r="3.4" fill="#c03221" stroke="#ff7652" stroke-width=".6"/><path d="M13 10v4.4M11 12.2h4" stroke="#ffda98" stroke-width=".85"/></svg><span>Get an opening reminder</span></a>
     <a class="skyLink" href="/invocations/?sky">Explore the sky in 360° ↗</a>
    </div>
   </article>`
