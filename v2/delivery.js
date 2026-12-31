@@ -78,9 +78,10 @@
     <p class="fragment"><b></b> INCOMING TRANSMISSION &nbsp; / &nbsp; 01</p>
     <button class="orbital" type="button" aria-label="Pause glyph rotation"><img draggable="false" class="limHealing" src="/invocations/shared/assets/healing.png" alt="Healing, a gold glyph by Ellis Liu"></button>
     <h2 data-title="INVOCATIONS">INVOCATIONS</h2>
-    <p class="limMessage">I hid nine paintings in the sky.<br>Can you find them all?</p>
+    <p class="limMessage">I hid paintings in the sky.<br>Can you find them all?</p>
     <time datetime="2027-01-11T11:11:00+07:00">11 JAN 2027 &nbsp;·&nbsp; 11:11 AM BANGKOK</time>
-    <a class="limBreak" href="/invocations/">Get an opening reminder <span aria-hidden="true">↗</span></a>
+    <a class="limBreak" href="/invocations/?remind">Get an opening reminder <span aria-hidden="true">↗</span></a>
+    <a class="skyLink" href="/invocations/?sky">Explore the sky in 360° ↗</a>
    </div>
   </article>`
  document.body.append(letter)

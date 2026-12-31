@@ -1,0 +1,7 @@
+#skyReminder{color:#ffe2ab;letter-spacing:.005em;font-size:14px}
+#skyReminder:hover{color:white}
+@media(max-width:500px){#visit #skyReminder{font-size:12px}#topline .actions{gap:8px}}
+#reminder.arrival{outline:1px solid #e5bb6b90;outline-offset:6px}
+#carry{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-items:center;background:radial-gradient(ellipse,#0808169c,transparent 75%)}
+#carry svg{width:min(83vw,67dvh);height:auto;overflow:visible;filter:drop-shadow(0 0 5px #ff9b28)}
+@media(max-width:360px){#visit #skyReminder{letter-spacing:-.04em;font-size:11px}}

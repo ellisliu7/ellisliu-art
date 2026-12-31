@@ -31,7 +31,9 @@ const sections = {
     movie('UBIK Hotel','Pixel art · Prototype walkthrough · 0:24','hotel',{thumb:media('hotel-poster.png'),poster:media('hotel-poster.png')})
   ],
   Films:[
-    {title:'Kopi Kakis',meta:'Four little clay stories from 1990s Singapore. Pick a tape at the mama shop.',img:'https://kopi.ellisliu.art/art/kakis.webp',url:'https://kopi.ellisliu.art/?place=mama',action:'Watch the series',backupOrigin:'https://kopi-kakis.netlify.app'},
+    movie('Kopi Kakis','Episode 01 · Got Strike or Not? · 0:27','kopi-kakis-01',{
+      img:media('kopi-kakis.webp'),url:'https://kopi.ellisliu.art/?place=mama',action:'Watch the series'
+    }),
     movie('UBIK After Hours 001','Short film · 0:30','ep001-paradox-you-came-back'),
     movie('ubik:native','Short film · 0:19','native',{
       post:'https://x.com/ellisliu9/status/2133829210267631638',
@@ -64,7 +66,7 @@ const sections = {
 // Link each work to a still from its room and back to the artwork.
 const temenos='https://ancienttemenos.art/'
 const rooms=[
-  ['Ancient Temenos','The foyer · Choose Venus on the left or Ganymede on the right.',2],
+  ['The Foyer','Ancient Temenos · Choose Venus on the left or Ganymede on the right.',2],
   ['Temple of Venus','Ancient Temenos · Choose Venus on the left in the foyer.',0],
   ['Ganymede’s Cave','Ancient Temenos · Choose Ganymede on the right in the foyer.',1]
 ]
@@ -101,12 +103,6 @@ function visual(item){
   const img=new Image()
   img.alt=''
   img.decoding='async'
-  if(item.backupOrigin)img.addEventListener('error',()=>{
-    const origin=new URL(item.img).origin
-    img.src=item.img.replace(origin,item.backupOrigin)
-    const link=actions.querySelector('a')
-    if(link?.href===item.url)link.href=item.url.replace(origin,item.backupOrigin)
-  },{once:true})
   img.src=item.img
   img.className=item.shape||''
   return img
@@ -125,7 +121,7 @@ function startMovie(item,part=0){
   const tour=item.clips?.length>1
   video.controls=true
   video.playsInline=true
-  video.poster=media(variant+'.jpg')
+  video.poster=variant===item.id?item.img:media(variant+'.jpg')
   playing=video
   function playPart(index){
     part=index
@@ -177,19 +173,35 @@ function preview(item){
   const selectable=section==='Artworks'||item.id||item.run||item.url
   const holder=document.createElement(selectable?'button':'div')
   holder.className='exhibit'
-  holder.append(visual(item))
+  const image=visual(item)
+  if(image.tagName==='IMG' && item.img?.includes('/media/')){
+    const file=item.img.split('/').pop()
+    const low=new Image();low.alt='';low.className='placeholder'
+    low.src=media('tiny/'+file+'.jpg')
+    holder.append(low)
+    const done=()=>{if(image.naturalWidth)low.remove()}
+    image.addEventListener('load',()=>image.decode().then(done,done),{once:true})
+    if(image.complete)done()
+  }
+  holder.append(image)
   display.append(holder)
   if(item.id){
     holder.setAttribute('aria-label','Play '+item.title+(section==='Films'?'':' preview'))
     const play=document.createElement('span')
     play.className='play'
     holder.append(play)
+    if(section==='Games'){
+      const label=document.createElement('span')
+      label.className='teaserLabel'
+      label.textContent=item.id==='hotel'?'Watch walkthrough':'Watch teaser'
+      holder.append(label)
+    }
     holder.onclick=()=>startMovie(item)
   }else if(section==='Artworks'){
     holder.setAttribute('aria-label','View '+item.title+' in full')
     holder.onclick=()=>openGallery(picked)
     holder.classList.add('enlarge')
-    if(window.LivingGold?.eligible(item.process))previewGold=LivingGold.attach({image:holder.querySelector('img'),parent:holder,kind:item.process})
+    if(window.LivingGold?.eligible(item.process))previewGold=LivingGold.attach({image,parent:holder,kind:item.process})
   }else{
     holder.setAttribute('aria-label',item.action)
     holder.onclick=()=>actions.firstElementChild.click()

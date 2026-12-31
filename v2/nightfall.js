@@ -35,7 +35,7 @@ function showGate(i){
  el('worldTitle').textContent=title
  el('worldBy').textContent=by
  el('nightCounter').textContent='WORLDS   /   '+ordinal(gate+1)+' — '+ordinal(gates.length)
- el('lookInside').setAttribute('aria-label','Explore '+title)
+ el('lookInside').setAttribute('aria-label','Preview '+title)
  for(const [k,thumb] of [...el('stills').children].entries())thumb.setAttribute('aria-pressed',gate===k)
 }
 showGate(0)
@@ -53,7 +53,7 @@ el('night').addEventListener('touchend',e=>{
  if(Math.abs(x)>46&&Math.abs(x)>1.4*Math.abs(y)){e.preventDefault();showGate(gate+(x<0?1:-1))}
 },{passive:false})
 function switchScene(to,event){
- if(changing||to===scene())return
+ if(window.starFlight?.drawing||changing||to===scene())return
  const ticket=++sceneTicket
  passage?.skipTransition()
  const root=document.documentElement

@@ -103,18 +103,6 @@ function saveTrace(data){
  trace=data.slice()
  try{localStorage.setItem('archive.ink.v2',JSON.stringify(trace))}catch{}
 }
-function inkMemory(){
- if(!trace)return '<h2>Ink memory</h2><p>Seven pearls make one mark. Touch seven places in the sky and wait for him to swallow each pearl.</p><button data-action="start">Enter the landscape</button>'
- const coords=trace.map(([x,y],i)=>[48+x*302,48+y*304])
- const parts=[]
- for(let i=0;i<6;i++){
-   const [x,y]=coords[i],[u,v]=coords[i+1],bend=Math.hypot(x-u,y-v)*.23
-   const cx=(x+u)/2+(i%2?bend:-bend),cy=(y+v)/2+(i%3-1)*bend
-   parts.push('<path fill="#dcb677" d="M'+x+' '+y+'Q'+cx+' '+cy+' '+u+' '+v+'Q'+(cx+2+i*2)+' '+(cy-8)+' '+x+' '+y+'"/>')
- }
- coords.forEach(([x,y],i)=>parts.push('<circle cx="'+x+'" cy="'+y+'" r="'+(2+i/2)+'" fill="#fae6aa"/>'))
- return '<svg id="glyphCanvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 415"><rect width="400" height="415" fill="#0d0c0b"/><circle cx="200" cy="193" r="153" fill="none" stroke="#5e4832"/>'+parts.join('')+'<text x="28" y="387" fill="#d3c6ae" font-size="12" font-family="monospace">ELLIS LIU   /   INK MEMORY</text><text x="345" y="388" font-size="25" fill="#ff3928">刘</text></svg><a id="saveInk" download="Ink-memory.svg">Save my glyph · SVG</a><button data-action="start">Draw another</button>'
-}
 const panes=()=>[...el('windows').children]
 function place(win,x,y){
  const top=stage.offsetTop
@@ -125,8 +113,10 @@ function closeAll(){el('windows').replaceChildren();el('gallery').close();el('co
 function show(t){
  if(changing)return
  if(Object.hasOwn(sections,t)){openCollection(t);return}
+ if(window.starFlight?.drawing)return
  if(t==='Room 007')archiveFX.cue('veil',.18,.86)
- if(t==='Ink memory')pages[t]=inkMemory()
+ if(t==='Room 007')pages[t]='<h2>Room 007</h2><p>'+(trace?'The dragon kept your constellation.':'The dragon draws with pearls. Give him seven.')+'</p>'+(trace?'<button data-open="Ink memory">See my constellation</button>':'<button data-action="start">Feed the dragon</button>')+link('https://ancienttemenos.art/','A door left unlocked')
+ if(t==='Ink memory'){closeAll();if(trace)starFlight.recall();else enter();return}
  let win=panes().find(p=>p.dataset.name===t)
  if(innerWidth<700||t==='Room 007'||t==='Ink memory'){closeAll();win=null}
  if(!win){
@@ -135,13 +125,6 @@ function show(t){
   el('windows').append(win)
   if(t==='Contact')mountLetter(win)
   if(t==='Ellis')win.querySelector('details').ontoggle=()=>place(win,win.offsetLeft,win.offsetTop)
-  if(t==='Ink memory'&&trace){
-   const svg=el('glyphCanvas')
-   const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))
-   el('saveInk').href=url
-   const hold=new Image();hold.src=url;hold.id='glyphCanvas';hold.alt='Gold ink memory drawn from seven pearl positions'
-   svg.replaceWith(hold)
-  }
   place(win,(innerWidth-win.offsetWidth)/2+(panes().length-1)*24,(innerHeight-win.offsetHeight)/2+(panes().length-1)*24)
   const bar=win.firstChild
   bar.firstElementChild.onclick=()=>win.remove()
@@ -156,6 +139,7 @@ function show(t){
  win.style.zIndex=++z;win.querySelector('button').focus({preventScroll:true})
 }
 function zen(quiet){
+ if(!quiet)el('room').classList.remove('feeding')
  el('room').classList.toggle('quiet',quiet);el('desk').inert=quiet
  el('hide').textContent=quiet?'Show icons':'Hide icons';el('hide').setAttribute('aria-pressed',quiet)
 }
@@ -164,7 +148,6 @@ el('seal').onclick=()=>{
  stamp++;if(stamp>1)el('seal').textContent=stamp
  if(stamp===7){
    stamp=0;el('seal').textContent='刘';show('Room 007')
-   if(!trace)el('windows').querySelector('p').textContent='The dragon left a door open. And a very long receipt.'
  }
 }
 
@@ -283,7 +266,7 @@ gallery.onclose=()=>{
 el('zoom').onclick=()=>{pic.style.transformOrigin='center';setZoom(!zoom)}
 el('prev').onclick=()=>view(-1);el('next').onclick=()=>view(1);el('closeGallery').onclick=()=>gallery.close()
 addEventListener('keydown',e=>{
- if(el('shareLink').open || el('workLetter').open)return
+ if(el('memory')?.open||el('secretDispatch')?.open||el('shareLink').open || el('workLetter').open)return
  if(gallery.open){
   if(e.target.tagName==='VIDEO')return
   if(e.key==='ArrowLeft')view(-1)
@@ -292,6 +275,7 @@ addEventListener('keydown',e=>{
  }
  if(el('collection').open)return
  if(e.key==='Escape'){
+  if(window.starFlight?.drawing){starFlight.finish();return}
   const top=panes().sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
   if(top)top.remove()
   else if(inside)leave()

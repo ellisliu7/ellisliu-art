@@ -263,7 +263,7 @@ async function openSky(){
    }
    r.clear();r.render(screen,quadCam);r.render(room,camera);
    if(lost)return;
-   if(!started){started=true;body.classList.add('lit');canvas.classList.add('painted');button.hidden=false;requestAnimationFrame(size)}
+   if(!started){started=true;body.classList.add('lit');canvas.classList.add('painted');button.hidden=false;requestAnimationFrame(size);if(new URLSearchParams(location.search).has('sky'))requestAnimationFrame(()=>{enter(false);window.welcomeStars?.()})}
    if(audio)brushSound.update({listener:camera,paintings:[audioSource],alignment:strength,sky:audioSky});
    if(!still.matches||tracking||pointers.size)wake();
  }
@@ -306,6 +306,8 @@ async function openSky(){
    button.focus({preventScroll:true});measure();wake();
  }
  button.onclick=()=>enter(true);back.onclick=leave;
+ $('skyReminder').onclick=()=>{leave();window.showReminder()};
+
  $('homeView').onclick=()=>{center();reveal()};
  function soundUI(){sound.setAttribute('aria-pressed',String(audio));sound.querySelector('span').textContent=audio?'Sound on':'Sound off'}
  sound.onclick=async()=>{
