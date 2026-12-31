@@ -196,7 +196,7 @@ function tick(now){
  last=now
  if(!motion.matches)clock+=Math.min(.04,dt/1000)
  if(!motion.matches)motes(clock);else dust.clearRect(0,0,w,h)
- if(inside&&document.body.dataset.scene!=='night'){paintDragon(clock,Math.min(6,dt/16.67));if(head.naturalWidth&&motion.matches)ink.canvas.dataset.static="1";return}
+ if(inside){paintDragon(clock,Math.min(6,dt/16.67));if(head.naturalWidth&&motion.matches)ink.canvas.dataset.static="1";return}
  if(!changing&&(aim||portalR)){
    portalX+=(focusX-portalX)*.21;portalY+=(focusY-portalY)*.21
    portalR+=(aim-portalR)*.14

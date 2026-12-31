@@ -94,7 +94,7 @@
  }
  let state='idle',timer=0,token=0,delay=0,fromSeal=false
  const reduced=()=>motion.matches
- const ready=()=>(!inside||document.body.dataset.scene==='night')&&!changing&&!document.hidden&&!document.querySelector('dialog[open],#windows .win,#threshold')
+ const ready=()=>!inside&&!changing&&!document.hidden&&!document.querySelector('dialog[open],#windows .win,#threshold')
  const wait=ms=>new Promise(r=>setTimeout(r,ms))
  const wake=()=>document.dispatchEvent(new Event('limdeliverychange'))
  function clear(){

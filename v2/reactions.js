@@ -64,16 +64,9 @@ const archiveFX=(()=>{
  const coarse=matchMedia('(pointer:coarse)')
  let perch
  function locate(){
-  const mode=document.body.dataset.scene
   const mark=el('seal').getBoundingClientRect()
-  let cx=mark.left+mark.width/2,cy=mark.top+mark.height/2+Math.min(20,mark.height*.14)
-  if(mode==='front'){
-    cx=innerWidth<=innerHeight?clamp(mark.right+(innerWidth-mark.right)*.54,mark.right+43,innerWidth-60):innerWidth*.67
-    cy=innerWidth<=innerHeight?mark.top-3:innerHeight*.57
-  }else if(mode==='night'){
-    cx=innerWidth<=innerHeight?innerWidth*.88:innerWidth*.87
-    cy=innerWidth<=innerHeight?innerHeight*.557:innerHeight*.51
-  }
+  const cx=innerWidth<=innerHeight?clamp(mark.right+(innerWidth-mark.right)*.54,mark.right+43,innerWidth-60):innerWidth*.67
+  const cy=innerWidth<=innerHeight?mark.top-3:innerHeight*.57
   perch={x:cx-34,y:cy-34,cx,cy,side:1,mail:true}
  }
  locate()
@@ -97,7 +90,7 @@ const archiveFX=(()=>{
   cancelAnimationFrame(frame);frame=0;lim.hidden=true;tricks.reset()
  }
  function allowed(){
-  return !document.body.hasAttribute('data-delivering')&&!!point()&&(!inside||document.body.dataset.scene==='night')&&!changing&&(!motion.matches||!document.body.hasAttribute('data-letter-found')||(demo&&templeActive()))&&!document.hidden&&
+  return !document.body.hasAttribute('data-delivering')&&!!point()&&!inside&&!changing&&(!motion.matches||!document.body.hasAttribute('data-letter-found')||(demo&&templeActive()))&&!document.hidden&&
    !document.querySelector('dialog[open],#windows .win')
  }
  function walk(time){
@@ -167,6 +160,5 @@ const archiveFX=(()=>{
  for(const panel of document.querySelectorAll('dialog'))observer.observe(panel,{attributes:true,attributeFilter:['open','hidden']})
  stage.addEventListener('archivechange',wake)
  document.addEventListener('limdeliverychange',wake)
- document.addEventListener('scenechange',()=>{hide();locate();forget()})
  wake()
 })()

@@ -10,16 +10,16 @@
 <meta name="theme-color" content="#080807">
 <link rel="preload" href="/paper.png" as="image">
 <link rel="preload" href="/title.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/v2/screen.css?v=simple-1">
-<link rel="stylesheet" href="/v2/collection.css?v=seven-stars-1">
+<link rel="stylesheet" href="/v2/screen.css?v=footer-1">
+<link rel="stylesheet" href="/v2/collection.css?v=footer-1">
 <link rel="stylesheet" href="/v2/living-gold.css?v=seven-stars-1">
-<link rel="stylesheet" href="/v2/gallery.css?v=seven-stars-1">
+<link rel="stylesheet" href="/v2/gallery.css?v=footer-1">
 
 <link rel="stylesheet" href="/v2/delivery.css?v=seven-stars-1">
-<link rel="stylesheet" href="/v2/nightfall.css?v=seven-stars-1">
+<link rel="stylesheet" href="/v2/nightfall.css?v=worlds-1">
 <link rel="stylesheet" href="/v2/stars.css?v=simple-1">
 </head>
-<body data-scene="front">
+<body>
 <style>
 #threshold{position:fixed;inset:0;display:grid;place-items:center;background:#070706;z-index:9999;cursor:pointer;animation:sealFade .3s 4s both}
 #threshold svg{display:block;width:clamp(68px,7vw,94px);overflow:visible}
@@ -141,21 +141,6 @@
 </div>
 </div>
 </div>
-<section id="night" aria-label="Worlds after dark">
-  <div id="panorama"></div>
-  <div class="worldVeil"></div>
-  <div class="nightMeta"><button id="returnArchive">← Back</button><span id="nightCounter"></span></div>
-  <div id="worldCopy">
-    <div id="worldBy"></div>
-    <h2 id="worldTitle" aria-live="polite"></h2>
-    <button id="lookInside">Preview <span>→</span></button>
-  </div>
-  <div class="filmRail">
-   <button id="backWorld" aria-label="Previous world">←</button>
-   <div id="stills" aria-label="Choose a world" role="group"></div>
-   <button id="nextWorld" aria-label="Next world">→</button>
-  </div>
-</section>
 <div id="lens"></div><div id="rim"></div>
 <canvas id="dust"></canvas>
 </main>
@@ -163,7 +148,7 @@
 <div id="windows"></div>
 <dialog id="collection" aria-label="Explore the archive">
  <div class="shelf-head">
-  <div class="tabs" role="group" aria-label="Archive sections"></div>
+  <div id="browse"><button id="previousItem">Prev</button><button id="nextItem">Next</button></div>
   <button class="shareWork" aria-label="Share this selection" title="Share link"><svg width="21" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v12h16V10h-3"/></svg></button>
   <button id="closeCollection" aria-label="Close archive section"><span>Close </span>×</button>
  </div>
@@ -181,9 +166,9 @@
   <aside class="shelf">
    <div class="shelf-title"><span id="collectionTitle"></span><span id="position"></span></div>
    <div id="choices"></div>
-   <div id="browse"><button id="previousItem">Prev</button><button id="nextItem">Next</button></div>
   </aside>
  </div>
+ <div class="tabs" role="group" aria-label="Archive sections"></div>
 </dialog>
 <dialog id="gallery" aria-label="Full artwork">
 <div class="bar"><span>Immersive View</span><button id="immersiveSound" aria-pressed="false">Sound off</button><button class="shareWork" aria-label="Share this selection" title="Share link"><svg width="21" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v12h16V10h-3"/></svg></button><button id="closeGallery">Close ×</button></div>
@@ -203,6 +188,6 @@
   <button id="copyLink">Copy link</button><span role="status" id="copyStatus"></span>
 </dialog>
 <audio id="wind" loop preload="none" src="/v2/after-hours.mp3"></audio>
-<script src="/v2/lim-moods.js?v=seven-stars-1"></script><script src="/v2/flight.js?v=simple-1"></script><script src="/v2/living-gold.js?v=seven-stars-1"></script><script src="/v2/site.js?v=simple-1"></script><script src="/v2/collection.js?v=simple-1"></script>
-<script src="/v2/reactions.js?v=seven-stars-1"></script><script src="/v2/gallery.js?v=seven-stars-1"></script><script src="/v2/delivery.js?v=simple-1"></script><script src="/v2/nightfall.js?v=simple-1"></script><script type="module" src="/v2/orbit.mjs?v=seven-stars-1"></script><script src="/v2/stars.js?v=simple-1"></script></body></html>
+<script src="/v2/lim-moods.js?v=seven-stars-1"></script><script src="/v2/flight.js?v=worlds-1"></script><script src="/v2/living-gold.js?v=seven-stars-1"></script><script src="/v2/site.js?v=simple-1"></script><script src="/v2/collection.js?v=simple-1"></script>
+<script src="/v2/reactions.js?v=worlds-1"></script><script src="/v2/gallery.js?v=seven-stars-1"></script><script src="/v2/delivery.js?v=worlds-1"></script><script src="/v2/nightfall.js?v=worlds-1"></script><script type="module" src="/v2/orbit.mjs?v=seven-stars-1"></script><script src="/v2/stars.js?v=simple-1"></script></body></html>
 
