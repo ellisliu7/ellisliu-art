@@ -1,48 +1,111 @@
 @font-face{font-family:TerminalMono;src:url(../invocations/shared/assets/geist-mono.woff2);font-weight:100 900;font-display:swap}
 @media(pointer:coarse),(prefers-reduced-motion:reduce){body:not([data-delivering]) #postman{pointer-events:auto;touch-action:manipulation}}
-/* Lim's transmission. Healing stays intact and the letters take the interference. */
-#secretDispatch{--phosphor:#affbc9;--signal:#75d792;--low:#2a7952;background:#040907;color:var(--phosphor);border:1px solid #285443;box-shadow:0 28px 100px #000b,0 0 42px #1855342e}
-#secretDispatch article{overflow:hidden;background:radial-gradient(ellipse at 50% 28%,#202215 0%,#07110d 43%,#030806 78%)}
-#secretDispatch article:before{background:repeating-linear-gradient(0deg,#04110c36 0 1px,transparent 1px 4px);z-index:1}
-#secretDispatch .rain{pointer-events:none;position:absolute;inset:0;overflow:hidden;mask-image:linear-gradient(black 0%,#0009 43%,transparent 71%)}
-.rain span{position:absolute;writing-mode:vertical-rl;text-orientation:upright;color:#5bff95;opacity:.25;font:11px/1 TerminalMono,monospace;letter-spacing:.4em;mask-image:linear-gradient(transparent,#0009 64%,black);animation:traceCode 12s linear infinite}
-.rain span:nth-child(2n){opacity:.14}
-.rain span:nth-child(n+7):nth-child(-n+12){opacity:.035}
-@keyframes traceCode{from{transform:translateY(-105%)}to{transform:translateY(135%)}}
-#secretDispatch .fragment{color:var(--signal);font:10px TerminalMono,monospace;letter-spacing:.11em;background:#04110cd9;padding:3px 6px}
-.fragment b{display:inline-block;background:var(--signal);width:6px;height:6px;margin:0 3px 1px 0;box-shadow:0 0 9px #4eff94}
-#secretDispatch .limClose{color:var(--signal)}
-#secretDispatch .limHealing{height:min(31dvh,264px)}
-#secretDispatch h2{position:relative;width:max-content;max-width:98%;font:620 min(10vw,47px)/1 TerminalMono,monospace;letter-spacing:.033em;color:var(--phosphor);margin:3vh 0 0;text-shadow:0 0 11px #61ff9250;transform:scaleY(1.2)}
-#secretDispatch h2:before,#secretDispatch h2:after{position:absolute;content:attr(data-title);inset:0;pointer-events:none;clip-path:inset(33% 0 59%);transform:translateX(-3px);color:#4de6c2;animation:offsetCode 5.7s steps(1) infinite}
-#secretDispatch h2:after{clip-path:inset(73% 0 22%);color:#f5c574;transform:translateX(3px);animation-delay:-2.1s}
-@keyframes offsetCode{0%,9%,94%{opacity:0}5%,95%{opacity:.9;transform:translateX(-5px);clip-path:inset(33% 0 61%)}7%,97%{opacity:.85;transform:translateX(4px);clip-path:inset(69% 0 24%)}}
-#secretDispatch .limMessage{font:400 clamp(12px,3.28vw,15px)/1.65 TerminalMono,monospace;color:#d9efe1;letter-spacing:-.025em;margin:3vh 0 3.5vh}
-#secretDispatch .limMessage:after{content:'';display:inline-block;background:#64e482;height:1em;width:.48em;margin-left:5px;vertical-align:-.1em;animation:cursorFlash 1.4s steps(2) infinite}
-@keyframes cursorFlash{50%{opacity:.2}}
-#secretDispatch time{color:#c0c7b9;letter-spacing:.06em}
-#secretDispatch .limBreak{font-size:12px;letter-spacing:.015em;color:var(--phosphor);border:1px solid var(--low);margin-top:2vh;padding:0 15px}
-#secretDispatch .limBreak:hover{background:#aef9c8;color:#06100b}
-#secretDispatch .limField{opacity:.28}
-@media(max-height:550px){
- #secretDispatch .limHealing{height:20dvh}
- #secretDispatch h2{font-size:7.3dvh;margin-top:2vh}
- #secretDispatch .limMessage{font-size:12px;margin:2vh 0}
- #secretDispatch .limBreak{min-height:38px}
-}
-@media(prefers-reduced-motion:reduce){#secretDispatch h2::before,#secretDispatch h2::after,#secretDispatch .limMessage::after{display:none}}
-
 html{overflow:hidden}
 body{width:100%;height:100dvh;overflow:clip}
 
-
-#secretDispatch .orbital{display:grid;position:relative;height:min(31dvh,264px);aspect-ratio:1;margin:0;place-items:center;isolation:isolate;user-select:none}
-#secretDispatch .orbital .limHealing{position:absolute;height:100%;width:100%;object-fit:contain;pointer-events:none}
-#secretDispatch .orbital{width:auto;min-width:0;border:none;cursor:pointer;touch-action:manipulation}
+/* Lim's invitation uses the collection's lettering, pigments and opening type. */
+@font-face{font-family:InvitationDM;src:url(../invocations/shared/assets/dm-sans-latin-wght-normal.woff2);font-weight:100 1000;font-display:swap}
+#secretDispatch{
+  --light:#ffdb98;--ivory:#f5ebd8;
+  padding:0;margin:auto;border:1px solid #bc9a635e;
+  width:min(816px,93vw);max-width:none;max-height:94dvh;overflow:auto;
+  background:#0d0e15;color:var(--ivory);font:400 15px/1.45 InvitationDM,sans-serif;
+  box-shadow:0 24px 115px #000c;
+}
+#secretDispatch::backdrop{background:#050509c7;backdrop-filter:blur(12px)}
+#secretDispatch article{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 24% 54%,#27232b,transparent 47%),
+  radial-gradient(ellipse at 88% 18%,#1d1b23,transparent 64%),#0e0f17;
+}
+#secretDispatch .limClose{
+  position:absolute;right:6px;top:6px;display:grid;place-items:center;
+  width:44px;height:44px;z-index:2;color:#eee1cc;font:300 24px/1 InvitationDM,sans-serif
+}
+#secretDispatch :is(a,.limClose):hover{color:#fff9ea}
+#secretDispatch :focus-visible{outline:1px solid var(--light);outline-offset:3px}
+#secretDispatch .limField,.limHaze{position:absolute;inset:0;pointer-events:none}
+.limField i{position:absolute;border-radius:50%;width:1.2px;height:1.2px;background:#ffe9bf;box-shadow:0 0 4px #edbe81;opacity:var(--shimmer);animation:limPulse 6s ease-in-out infinite}
+.limField i:nth-child(7n){width:2px;height:2px;box-shadow:0 0 6px #ffcf83}
+@keyframes limPulse{50%{opacity:.1}}
+.limHaze{
+  background:radial-gradient(ellipse at 25% 70%,#ffe5cd21,transparent 59%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='800'%3E%3Cfilter id='fog'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.007 .011' numOctaves='5' seed='8'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fog)'/%3E%3C/svg%3E") center/cover;
+  mix-blend-mode:screen;opacity:.29;mask-image:linear-gradient(150deg,transparent 11%,#000 59%,transparent 92%)
+}
+.limHaze::before,.limHaze::after{
+  content:'';position:absolute;left:-3%;top:13%;width:14%;height:32%;opacity:.38;
+  background:url(../invocations/shared/assets/veil-1.png) center/contain no-repeat;
+  transform:rotate(-6deg) scaleX(.68);filter:blur(1.4px) brightness(1.45)
+}
+.limHaze::after{inset:auto -4% 7% auto;background-image:url(../invocations/shared/assets/veil-2.png);transform:rotate(12deg) scaleX(.6)}
+.limInk{
+  position:relative;display:grid;grid-template-columns:49% 51%;align-items:center;
+  padding:clamp(46px,7dvh,72px) 0;
+}
+#secretDispatch .orbital{
+  display:grid;place-items:center;justify-self:center;position:relative;
+  width:min(99%,46dvh);aspect-ratio:1;min-width:0;user-select:none;
+}
 #secretDispatch .orbital:disabled{opacity:1;cursor:default}
-#secretDispatch .orbital:focus-visible{outline:1px dotted var(--phosphor);outline-offset:3px}
-#secretDispatch[open] .orbital .limHealing{animation:slowTurn 240s linear infinite;transform-origin:center}
-#secretDispatch[open] .orbital.still .limHealing{animation-play-state:paused}
-@keyframes slowTurn{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#secretDispatch[open] .orbital .limHealing{animation:none}}
-@media(max-height:550px){#secretDispatch .orbital{height:20dvh}}
+#secretDispatch .limHealing{
+  position:absolute;height:100%;width:100%;object-fit:contain;pointer-events:none;
+  filter:contrast(1.18) saturate(1.35) brightness(.94);
+}
+#secretDispatch[open] .limHealing{animation:slowTurn 240s linear infinite}
+#secretDispatch[open] .still .limHealing{animation-play-state:paused}
+@keyframes slowTurn{to{transform:rotate(360deg)}}
+.limNote{width:84%;display:flex;flex-direction:column;align-items:flex-start}
+#secretDispatch h2{
+  margin:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5%;align-items:center;
+  font:480 clamp(10px,1.22vw,12px)/1 InvitationDM,sans-serif;letter-spacing:.12em;
+  color:#fff1cd;text-transform:uppercase;text-shadow:0 0 12px #ffca6060;
+}
+#secretDispatch h2 span{writing-mode:vertical-rl;white-space:nowrap}
+#secretDispatch h2 img{
+  display:block;width:100%;height:auto;
+  filter:drop-shadow(0 0 .6px #ffe29cb0) drop-shadow(0 0 3px #ffcc7c59) drop-shadow(0 0 13px #f7ad4955)
+}
+.limMessage{font:360 14px/1.55 TerminalMono,monospace;letter-spacing:-.033em;color:#e2dccc;margin:20px 0 0}
+.limOpening{font:500 11px/1.35 InvitationDM,sans-serif;letter-spacing:.21em;text-transform:uppercase;color:#d4ba8f;margin:36px 0 7px}
+#secretDispatch time{font-size:clamp(13px,1.83vw,15px)}
+#secretDispatch time span{margin:0 .15em;color:var(--light)}
+.limBreak,.skyLink{display:flex;align-items:center;justify-content:center;min-height:44px;font-weight:500}
+.limBreak{gap:12px;color:var(--light);border-bottom:1px solid #d4ba8fb3;margin-top:24px}
+.skyLink{gap:12px;font-size:13px;color:#e2dccc;margin-top:4px}
+.skyLink svg{color:var(--light);flex:none}
+@media(prefers-reduced-motion:no-preference){
+  #secretDispatch[open] .skyLink svg{animation:tiltPhone 1.8s .65s ease-in-out}
+  @keyframes tiltPhone{0%,100%{transform:rotate(0)}30%{transform:rotate(-16deg)}70%{transform:rotate(16deg)}}
+}
+@media(max-width:710px),(orientation:portrait){
+  #secretDispatch{width:min(440px,92vw)}
+  #secretDispatch article{background:radial-gradient(ellipse at 55% 38%,#24232b,transparent 53%),#0e0f17}
+  .limInk{grid-template-columns:100%;gap:clamp(12px,2.3dvh,24px);padding:clamp(20px,4dvh,40px) 0 14px}
+  #secretDispatch .orbital{width:min(35dvh,80%,328px)}
+  .limNote{align-items:center;justify-self:center;text-align:center;width:88%}
+  #secretDispatch h2{width:90%;max-width:306px;font-size:10px}
+  .limMessage{margin-top:14px;font-size:13px}
+  .limOpening{margin-top:clamp(15px,3dvh,27px);font-size:10px}
+  #secretDispatch time{font-size:clamp(13px,3.7vw,15px)}
+  .limBreak{margin-top:clamp(12px,2.3dvh,21px)}
+  .limHaze::before{inset:6% auto auto -6%;width:22%;height:21%}
+  .limHaze::after{inset:27% -6% auto auto;width:20%;height:18%}
+}
+@media(max-height:650px) and (orientation:portrait){
+  #secretDispatch .orbital{width:30dvh}
+  .limInk{padding:15px 0 6px;gap:8px}
+  .limMessage,.limOpening,.limBreak{margin-top:10px}
+}
+@media(max-height:510px) and (orientation:landscape){
+  #secretDispatch{width:min(730px,93vw)}
+  .limInk{grid-template-columns:44% 56%;padding:18px 0 6px;gap:0}
+  #secretDispatch .orbital{width:min(100%,70dvh)}
+  .limNote{align-items:flex-start;justify-self:start;text-align:left;width:85%}
+  #secretDispatch h2{width:min(86%,70dvh);font-size:9px}
+  .limMessage,.limOpening,.limBreak{margin-top:9px}
+  .limMessage{font-size:12px}
+  .limOpening{margin-bottom:2px;font-size:10px}
+  #secretDispatch time{font-size:13px}
+  .skyLink{margin-top:0}
+}

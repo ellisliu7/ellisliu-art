@@ -73,15 +73,18 @@
  letter.innerHTML=`
   <article>
    <button class="limClose" aria-label="Close letter">×</button>
-   <div class="limField" aria-hidden="true"></div><div class="rain" aria-hidden="true"></div>
+   <div class="limField" aria-hidden="true"></div>
+   <div class="limHaze" aria-hidden="true"></div>
    <div class="limInk">
-    <p class="fragment"><b></b> INCOMING TRANSMISSION &nbsp; / &nbsp; 01</p>
-    <button class="orbital" type="button" aria-label="Pause glyph rotation"><img draggable="false" class="limHealing" src="/invocations/shared/assets/healing.png" alt="Healing, a gold glyph by Ellis Liu"></button>
-    <h2 data-title="INVOCATIONS">INVOCATIONS</h2>
-    <p class="limMessage">I hid paintings in the sky.<br>Can you find them all?</p>
-    <time datetime="2027-01-11T11:11:00+07:00">11 JAN 2027 &nbsp;·&nbsp; 11:11 AM BANGKOK</time>
-    <a class="limBreak" href="/invocations/?remind"><svg aria-hidden="true" width="23" height="20" viewBox="0 0 26 22" fill="none" style="width:23px;height:20px;transform:rotate(-8deg);flex:none;overflow:visible"><g stroke="#efcb87" stroke-width="1.15" stroke-linejoin="round"><rect x="1.5" y="3.7" width="23" height="15.3" rx="1.1" fill="#33261b"/><path d="m2 18 9-7m13 7-9-7" stroke="#b39869"/><path d="m2 4.5 11 8 11-8" fill="#52402a"/></g><circle cx="13" cy="12.2" r="3.4" fill="#c03221" stroke="#ff7652" stroke-width=".6"/><path d="M13 10v4.4M11 12.2h4" stroke="#ffda98" stroke-width=".85"/></svg><span>Get an opening reminder</span></a>
-    <a class="skyLink" href="/invocations/?sky">Explore the sky in 360° ↗</a>
+    <button class="orbital" type="button" aria-label="Pause glyph rotation"><img loading="lazy" draggable="false" class="limHealing" src="/invocations/shared/assets/healing.png" alt="Healing, a gold glyph by Ellis Liu"></button>
+    <div class="limNote">
+     <h2><img loading="lazy" src="/invocations/leaf.webp" width="1632" height="319" alt="INVOCATIONS"><span>I &nbsp; Origin</span></h2>
+     <p class="limMessage">I hid paintings in the sky.<br>Can you find them all?</p>
+     <p class="limOpening">Public opening</p>
+     <time datetime="2027-01-11T11:11:00+07:00">11 January 2027 <span>·</span> 11:11 am Bangkok</time>
+     <a class="limBreak" href="/invocations/?remind"><svg aria-hidden="true" width="23" height="20" viewBox="0 0 26 22" fill="none" style="width:23px;height:20px;transform:rotate(-8deg);flex:none;overflow:visible"><g stroke="#efcb87" stroke-width="1.15" stroke-linejoin="round"><rect x="1.5" y="3.7" width="23" height="15.3" rx="1.1" fill="#33261b"/><path d="m2 18 9-7m13 7-9-7" stroke="#b39869"/><path d="m2 4.5 11 8 11-8" fill="#52402a"/></g><circle cx="13" cy="12.2" r="3.4" fill="#c03221" stroke="#ff7652" stroke-width=".6"/><path d="M13 10v4.4M11 12.2h4" stroke="#ffda98" stroke-width=".85"/></svg><span>Get an opening reminder</span></a>
+     <a class="skyLink" href="/invocations/?sky"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M5 9q-9 5 7 6t7-6"/></svg><span>Explore the sky in 360°</span></a>
+    </div>
    </div>
   </article>`
  document.body.append(letter)
@@ -217,7 +220,6 @@
   const b=env.getBoundingClientRect()
   mail.hidden=true
   letter.showModal()
-  decodeInvitation(letter)
   if(!reduced())letter.animate([
     {opacity:.35,transform:'translate('+(b.x+b.width/2-innerWidth/2)+'px,'+(b.y+b.height/2-innerHeight/2)+'px) scale(.26) rotate(-4deg)'},
     {opacity:1,transform:'translate(0,0) scale(1)'}],{duration:550,easing:'cubic-bezier(.17,.78,.26,1)'})

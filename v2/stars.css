@@ -8,15 +8,6 @@
  #invocations{font-size:clamp(11px,3.31vw,14px);gap:.4em}
  #enter{font-size:clamp(11px,3.31vw,14px);gap:.4em}
 }
-#secretDispatch .skyLink{display:grid;place-items:center;min-height:42px;font:12px TerminalMono,monospace;color:#90c49e;position:relative}
-#secretDispatch .skyLink:hover{color:white}
-#secretDispatch .limInk{padding-bottom:1.5vh}
-@media(max-height:640px){
- #secretDispatch .limInk{padding:8px 0}
- #secretDispatch .orbital{height:20dvh}
- #secretDispatch .limMessage{margin:1.5vh 0}
- #secretDispatch .skyLink{min-height:32px}
-}
 #display .exhibit .placeholder{filter:blur(5px);opacity:.8;pointer-events:none}
 #display .teaserLabel{position:absolute;top:calc(50% + clamp(36px,4vw,53px));left:50%;transform:translateX(-50%);background:#0b0909e8;color:#ffebc5;font-size:13px;padding:4px 8px;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#desk{transition:none}}
