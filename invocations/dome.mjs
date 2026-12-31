@@ -293,8 +293,12 @@ async function openSky(){
    document.querySelector('header').inert=true;document.querySelector('main').inert=true;
    pad.focus({preventScroll:true});aim.set(0,0);
    guide(manualHint);wake();
-   // Ask in the original Explore tap. Dragging the painting never prompts.
-   if(fromButton&&!motion.hidden&&!still.matches&&!manualOnly)startMotion();
+   // Direct links navigate to a new document. Request permission only in a real tap.
+   if(!motion.hidden&&!still.matches&&!manualOnly){
+     if(fromButton)startMotion();
+     else if(motionEnabled())startMotion(true);
+     else guide('Tap Enable motion to look around with your phone.');
+   }
  }
  function leave(){
    if(!active)return;
@@ -340,15 +344,21 @@ async function openSky(){
      focusTurn=null;anchor(camera.quaternion);oldAngle=a;relock=false;
      if(waiting){
        clearTimeout(standby);waiting=false;tracking=true;manualOnly=false;
-       motionUI();guide('Move your phone to look around');reveal();
+       keepMotion(true);motionUI();guide('Move your phone to look around');reveal();
      }
    }
    head.copy(basis).multiply(sample).multiply(level);wake();
  }
+ function motionEnabled(){
+   try{return sessionStorage.getItem('invocations.motion')==='on'}catch{return false}
+ }
+ function keepMotion(on){
+   try{if(on)sessionStorage.setItem('invocations.motion','on');else sessionStorage.removeItem('invocations.motion')}catch{}
+ }
  function motionUI(){
    motion.setAttribute('aria-pressed',String(tracking));
-   motion.querySelector('span').textContent=waiting?'Cancel':tracking?'Motion on':'Motion off';
-   motion.setAttribute('aria-label',waiting?'Cancel motion request':'Phone motion');
+   motion.querySelector('span').textContent=waiting?'Cancel':tracking?'Motion on':'Enable motion';
+   motion.setAttribute('aria-label',waiting?'Cancel motion request':tracking?'Turn off motion':'Enable motion');
  }
  function endMotion(){
    id++;clearTimeout(standby);clearTimeout(rotationTimer);removeEventListener('deviceorientation',track);
@@ -358,26 +368,29 @@ async function openSky(){
  motion.hidden=!mobile||!isSecureContext||!window.DeviceOrientationEvent;
  motionUI();
  function manualView(){
-   manualOnly=true;
+   manualOnly=true;keepMotion(false);
    endMotion();
    guide(manualHint);
  }
- async function startMotion(){
+ async function startMotion(resume=false){
    if(!active||waiting||tracking||motion.hidden)return;
    const O=window.DeviceOrientationEvent;
-   waiting=true;motionUI();
+   waiting=true;motionUI();reveal();guide(resume?'Connecting to your phone…':'Allow motion to look around.');
    const job=++id;
    // Keep touch interaction live even if a WebView never answers the prompt.
-   const fallback=()=>{if(active&&waiting&&job===id)manualView()};
+   const fallback=(why='No motion detected. Drag to look or try again.')=>{
+     if(!active||!waiting||job!==id)return;
+     manualView();guide(why);
+   };
    standby=setTimeout(fallback,30000);
    try{
-     const permission=typeof O.requestPermission==='function'?await O.requestPermission():'granted';
+     const permission=!resume&&typeof O.requestPermission==='function'?await O.requestPermission():'granted';
      if(job!==id||!active)return;
-     if(permission!=='granted'){fallback();return}
+     if(permission!=='granted'){fallback('Motion access is off. Allow it in your browser or drag to look.');return}
      clearTimeout(standby);
-     standby=setTimeout(fallback,4600);
+     standby=setTimeout(fallback,resume?2200:4600);
      addEventListener('deviceorientation',track);
-   }catch{fallback()}
+   }catch{fallback('Motion is unavailable. Open in Safari or drag to look.')}
  }
  motion.onclick=()=>{if(waiting||tracking)manualView();else startMotion()};
  function look(x,y){

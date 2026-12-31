@@ -5,3 +5,7 @@
 #carry{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-items:center;background:radial-gradient(ellipse,#0808169c,transparent 75%)}
 #carry svg{width:min(83vw,67dvh);height:auto;overflow:visible;filter:drop-shadow(0 0 5px #ff9b28)}
 @media(max-width:360px){#visit #skyReminder{letter-spacing:-.04em;font-size:11px}}
+#visit #motion:not([hidden])[aria-pressed="false"]{border:1px solid #d8b77d9c;background:#0b0a0ac9;color:#ffdd9f;padding:0 13px;border-radius:3px}
+#visit #motion span{display:inline}
+@media(max-width:370px){#visit #motion:not([hidden])[aria-pressed="false"]{padding:0 8px}}
+@media(max-height:480px) and (orientation:landscape){#visit #guide{display:block;max-width:44%;left:28%;bottom:4.5svh;padding:0;font-size:12px}#visit.hintStars #guide:after{display:none}}
