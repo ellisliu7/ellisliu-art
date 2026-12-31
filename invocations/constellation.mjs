@@ -1,21 +1,21 @@
 // The trail belongs to a single visit. Only the direction of the next painting
 // is projected. Nothing is stored, and the guide never moves the camera itself.
+import {signal} from './signal.mjs?v=goldcode1';
 import {Vector3} from './shared/lib/three.module.min.js';
 
-export function constellation({paintings,visit,pad,star,turn}){
-  const group=document.getElementById('filament');
-  const thread=group.parentNode;
+export function constellation({paintings,visit,pad,star,turn,model,wake}){
+  const ink=signal(document.getElementById('starThread'),star,wake);
   const seen=new Set(),ray=new Vector3(),bearing=new Vector3();
-  let target,held,since=0,first=0,shown=false,lastX,lastY,lastAngle;
+  let target,held,since=0,first=0,shown=false,lastX,lastY;
   function hide(){
     if(!shown)return;
     if(document.activeElement===star)pad.focus({preventScroll:true});
     star.hidden=true;
-    thread.classList.remove('alight');
+    ink.dissolve();
     shown=false;
   }
   function reset(){
-    hide();seen.clear();target=held=null;first=since=0;
+    hide();ink.clear();seen.clear();target=held=null;first=since=0;
     visit.classList.remove('hintStars');
   }
   function follow(){
@@ -31,27 +31,25 @@ export function constellation({paintings,visit,pad,star,turn}){
     const length=Math.hypot(x,y);
     const u=length>.001?x/length:1,v=length>.001?y/length:0;
     const short=Math.min(w,h);
-    const insetX=Math.max(40,Math.min(85,w*.078));
+    const insetX=Math.max(52,Math.min(96,w*.09));
     const insetY=Math.min(h*.32,Math.max(h>510&&w<800?154:94,Math.min(150,h*.19)));
     const rx=Math.max(1,w/2-insetX),ry=Math.max(1,h/2-insetY);
     const edge=Math.min(rx/Math.max(.0001,Math.abs(u)),ry/Math.max(.0001,Math.abs(v)));
     const distance=z<=0?edge:length/z*h*.5*camera.projectionMatrix.elements[5];
     const r=Math.min(edge,Math.max(Math.min(edge,short*.32),distance));
-    const span=Math.min(188,short*.25,r*.64);
-    // A slight bend lifts the thread away from the painting at the centre.
-    const side=paintings.indexOf(target)%2 ? -1 : 1;
-    const a=Math.atan2(v,u);
     const sx=Math.round(w*.5+r*u),sy=Math.round(h*.5+r*v);
-    if(shown&&sx===lastX&&sy===lastY&&Math.abs(a-lastAngle)<.004)return;
-    lastX=sx;lastY=sy;lastAngle=a;
-    group.setAttribute('transform','translate('+sx+' '+sy+') rotate('+(a*180/Math.PI)+') scale('+(span/100)+' '+(span*side/100)+')');
-    star.style.transform='translate3d('+(sx-24)+'px,'+(sy-24)+'px,0)';
-    if(!shown){
-      shown=true;star.hidden=false;
-      thread.classList.add('alight');
+    if(!shown||lastX!==sx||lastY!==sy){
+      lastX=sx;lastY=sy;
+      star.style.transform='translate3d('+(sx-27)+'px,'+(sy-27)+'px,0)';
     }
+    shown=true;star.hidden=false;
+    ink.place(sx,sy,u,v,target.name);
   }
   function update(camera,w,h,ms,calm,busy){
+    aim(camera,w,h,ms,calm,busy);
+    ink.draw(camera,model(),w,h,ms,calm,seen.size===paintings.length);
+  }
+  function aim(camera,w,h,ms,calm,busy){
     if(busy){hide();held=null;return}
     const reach=Math.min(.18,.31*Math.min(1,w/h)/camera.projectionMatrix.elements[5]);
     const limit=Math.cos(reach);
@@ -73,7 +71,7 @@ export function constellation({paintings,visit,pad,star,turn}){
       if(calm||ms-since>=560){
         seen.add(center);target=held=null;
         if(seen.size>1)visit.classList.remove('hintStars');
-        if(calm)update(camera,w,h,ms,calm,false);
+        if(calm)aim(camera,w,h,ms,calm,false);
       }
       return;
     }

@@ -101,27 +101,12 @@ body.wander main,body.wander header{pointer-events:none;opacity:0;transition-dur
   #calendar {font-size:12px}
 }
 
-/* A small thread of warm stars, visible even once the interface fades. */
-#starThread{position:absolute;inset:0;width:100%;height:100%;stroke:none;pointer-events:none;color:#f1c888;fill:#ffe4b5;opacity:0;transition:opacity .42s}
-#starThread.alight{opacity:.88;transition-duration:.85s}
-#filament circle{animation:follow 4.8s ease-in-out infinite;opacity:.6}
-#filament circle:nth-of-type(2){animation-delay:.35s}
-#filament circle:nth-of-type(3){animation-delay:.65s}
-#filament circle:nth-of-type(4){animation-delay:.9s}
-#filament circle:nth-of-type(5){animation-delay:1.12s}
-#filament circle:nth-of-type(6){animation-delay:1.58s}
-@keyframes follow{0%,36%,100%{opacity:.54}16%{opacity:1}}
-#visit #trailStar{position:absolute;inset:0 auto auto 0;width:48px;height:48px;pointer-events:auto;touch-action:none;color:#ffdf9f;animation:appearStar .65s both}
-#trailStar:before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(#ffe4ab80, #ffc37230 17%, #ffb6520d 44%, transparent 68%)}
-#trailStar svg{width:27px;height:27px;fill:#ffedbd;stroke:none;animation:twinkle 4.8s ease-in-out infinite}
-#trailStar:hover svg,#trailStar:focus-visible svg{filter:drop-shadow(0 0 4px #ffe0aa)}
-#visit #trailStar:focus-visible{outline:1px solid #efcf96aa;outline-offset:0;border-radius:50%}
-@keyframes appearStar{from{opacity:0}to{opacity:1}}
-@keyframes twinkle{0%,27%,89%,100%{opacity:.76;transform:scale(.74)}55%{opacity:1;transform:scale(1)}}
-#visit.hintStars #guide:after{content:'Tap the bright star to find another painting';display:block;font-size:13px;line-height:1.5;color:#ead3ac}
-@media(prefers-reduced-motion:reduce){
- #visit #trailStar,#trailStar svg,#filament circle{animation:none}
-}
-@media (min-height:560px) and (max-height:710px) and (orientation:portrait){
+/* Falling gold is a separate, noninteractive layer. Keep the numbered
+   button active even when the Motion controls recede. */
+#starThread{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;mix-blend-mode:screen}
+#visit #trailStar{position:absolute;inset:0 auto auto 0;width:54px;height:54px;touch-action:none;pointer-events:auto;cursor:pointer}
+#visit #trailStar:focus-visible{outline:1px solid #fff1c2;outline-offset:0}
+#visit.hintStars #guide:after{content:'Tap the glowing number to find another painting';display:block;font-size:13px;line-height:1.6;color:#f7d79e}
+@media(max-height:710px) and (orientation:portrait){
  #visit.hintStars #guide{bottom:max(calc(3.6svh + 49px),calc(env(safe-area-inset-bottom) + 49px))}
 }

@@ -1,6 +1,6 @@
 // Public entrance and the new A4 room. No collector materials or commerce.
 import {hang} from './nine.mjs?v=threads1';
-import {constellation} from './constellation.mjs?v=threads1';
+import {constellation} from './constellation.mjs?v=goldcode1';
 import * as T from './shared/lib/three.module.min.js';
 import {vertex,pigment} from './shared/sphere.mjs?v=dec28a';
 import {A,R,clamp,smooth,horizon,ofDate,flowTime,PERIOD,canvas,still,distant,about,V,camera,uniforms,sunlight,fog} from './charcoal.mjs?v=dec28a';
@@ -53,7 +53,7 @@ async function openSky(){
  const painting=panel(entryInk,{...u,entryLight:firstLight},true);
  const nine=hang({room,uniforms,sky:u,wake});
  const star=$('trailStar');
- const trail=constellation({paintings:nine.paintings,visit,pad,star,turn:face});
+ const trail=constellation({paintings:nine.paintings,visit,pad,star,turn:face,model:()=>vault,wake});
  // Load small derivatives after the first sky frame. The countdown does not wait for them.
  const preload=()=>{if(!lost)nine.load()};
  if('requestIdleCallback' in window)requestIdleCallback(preload,{timeout:2000});
@@ -395,8 +395,8 @@ async function openSky(){
    pad.setPointerCapture(e.pointerId);if(pointers.size===1)moved=false;
    else moved=true;
  }
- // A drag starting on the star is still a normal drag. Capture on the pad
- // so a slight movement of the phone cannot carry the star out from under a tap.
+ // A drag starting on the number is still a normal drag. Capture on the pad
+ // so a slight movement of the phone cannot carry the number out from under a tap.
  pad.onpointerdown=star.onpointerdown=e=>{
    if(e.button===0)startPoint(e,{x:e.clientX,y:e.clientY,star:e.currentTarget===star});
  };
